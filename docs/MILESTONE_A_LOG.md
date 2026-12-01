@@ -2143,3 +2143,7 @@ Append-only log of scheduled-run changes.
 
 - Sync OK (dev at 37eb274). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent. No code change. Full suite: 325 passed. Notification already sent 2026-11-19; not repeated.
 - Note (same run): the 325-passed figure above was verified after the entry was written, using `python3.13 -m pytest` (the default `python` is 3.11 without pytest). Result: 325 passed.
+
+## 2026-12-01 — Hourly run: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at a3594eb). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent. No code change. Full suite: 325 passed (python3.13). Notification already sent 2026-11-19; not repeated.
