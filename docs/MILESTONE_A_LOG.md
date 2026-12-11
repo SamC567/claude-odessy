@@ -2931,3 +2931,7 @@ Append-only log of scheduled-run changes.
 ## 2026-12-10 — Hourly run: catalogue still missing (log-only, no notification)
 
 - Sync OK (dev at 17e61a3). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent. No code change. Full suite: 325 passed. Notification already sent 2026-11-19; not repeated.
+
+## 2026-12-11 — Hourly run: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at 9840d5b). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent. No code change. Full suite: 325 passed. Notification already sent 2026-11-19; not repeated.
