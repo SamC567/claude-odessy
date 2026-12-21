@@ -16,7 +16,7 @@ model:
   max_retries: 1
 
 memory:
-  db_path: data/odysseus_memory.sqlite3
+  db_path: data/odysseus_memory.sqlite3   # relative to the working directory
   auto_approve_threshold: null   # null = every candidate requires manual review
   context_limit: 3               # max approved memories added to one model prompt (0 = none)
 

@@ -3855,3 +3855,9 @@ Append-only log of scheduled-run changes.
 ## 2026-12-21 — Hourly run: catalogue still missing (log-only, no notification)
 
 - Sync OK (dev at f4039f8). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent. No code change. Full suite: 325 passed. Notification already sent 2026-11-19; not repeated.
+
+## 2026-12-21 — F009 `memory.db_path` description corrected
+
+- The field description said a relative path is taken from the project root; the CLI resolves it against the working directory. Text fixed in `odysseus/config.py` and `config/default.yaml`; no behaviour change, so no new test.
+- Open (unchanged): running from another directory uses a different `data/` folder. Changing that would need a migration note for existing databases.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.

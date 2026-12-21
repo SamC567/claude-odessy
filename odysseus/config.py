@@ -73,7 +73,10 @@ class MemoryConfig(BaseModel):
 
     db_path: str = Field(
         default="data/odysseus_memory.sqlite3",
-        description="Path to the SQLite database file, relative to the project root.",
+        description=(
+            "Path to the SQLite database file. A relative path is resolved "
+            "against the process working directory, not the project root."
+        ),
     )
     auto_approve_threshold: float | None = Field(
         default=None,
