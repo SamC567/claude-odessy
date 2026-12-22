@@ -4034,3 +4034,9 @@ Append-only log of scheduled-run changes.
 - No code change. Full suite: 396 passed (Python 3.13). The two CLI commands in the audit document were run here with no Ollama server (health warns, chat falls back to echo). Self-review against `jarvis-review` (documentation only): no open findings.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-22 — Hourly run 23:41 UTC: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at 732a70b). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 396 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
+- Probed oversized entry ids, an oversized search limit and an undefined YAML alias: errors are handled without tracebacks (the alias name is still quoted, as noted at 17:41). No change made.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
