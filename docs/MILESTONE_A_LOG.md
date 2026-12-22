@@ -3890,3 +3890,8 @@ Append-only log of scheduled-run changes.
 - Suite: 329 passed (baseline 325) on Python 3.13 and 3.12.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — Hourly run 05:41 UTC: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at 885f5d1). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 329 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
