@@ -82,6 +82,10 @@ free disk space.
 - `model.timeout_seconds` and `health.model_check_timeout_seconds` must be
   more than 0 and at most 86400. Migration: a config with a larger value or
   `inf` now fails to load with `ConfigError`.
+- `memory.db_path` must be a file path: blank or `:memory:` is a `ConfigError`.
+  Migration: a whitespace-only value used to create a database file named with
+  those spaces in the working directory; to keep such memories, rename that file
+  and set `db_path` to the new name.
 
 ## Suggested integration adapters (not yet built — build only if the
 original repo's interfaces differ from the ones above)

@@ -103,6 +103,16 @@ class MemoryConfig(BaseModel):
         le=50,
     )
 
+    @field_validator("db_path")
+    @classmethod
+    def _db_path_names_a_file(cls, value: str) -> str:
+        # Blank means the working directory itself (or a file named only with
+        # spaces), and ":memory:" gives a new empty database on every
+        # connection, so neither can hold memories.
+        if value.strip() in ("", ":memory:"):
+            raise ValueError("memory.db_path must be a file path, not blank or ':memory:'")
+        return value
+
     @field_validator("context_limit", mode="before")
     @classmethod
     def _context_limit_is_a_whole_number(cls, value: Any) -> Any:

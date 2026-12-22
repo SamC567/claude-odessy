@@ -285,3 +285,17 @@ def test_one_day_timeout_is_accepted(tmp_path):
     config = load_config(path)
     assert config.model.timeout_seconds == 86400
     assert config.health.model_check_timeout_seconds == 86400
+
+
+@pytest.mark.parametrize("value", ["", "   ", ":memory:"])
+def test_db_path_that_cannot_hold_memories_is_rejected(tmp_path, value):
+    path = tmp_path / "c.yaml"
+    path.write_text(f"memory:\n  db_path: '{value}'\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match="memory.db_path"):
+        load_config(path)
+
+
+def test_blank_db_path_from_environment_is_rejected(monkeypatch):
+    monkeypatch.setenv("ODYSSEUS_MEMORY__DB_PATH", "")
+    with pytest.raises(ConfigError, match="memory.db_path"):
+        load_config()

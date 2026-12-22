@@ -3940,3 +3940,12 @@ Append-only log of scheduled-run changes.
 - Suite: 358 passed (baseline 351) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings. Not covered: an `OllamaProvider` built directly in code, without config.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F009 unusable `memory.db_path` accepted by config (run 11:41 UTC)
+
+- Defect: a blank or `:memory:` value passed validation. `""` and `:memory:` then failed with a confusing SQLite error; a whitespace-only value silently stored memories in a file named with those spaces.
+- Fix: `odysseus/config.py` rejects all three at load time. Migration note in `docs/INTEGRATION.md`.
+- Tests: 4 new cases in `tests/test_config.py`, all failing without the fix.
+- Suite: 362 passed (baseline 358) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
