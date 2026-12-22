@@ -3895,3 +3895,12 @@ Append-only log of scheduled-run changes.
 
 - Sync OK (dev at 885f5d1). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 329 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F009 non-Unicode text broke memory search (run 06:41 UTC)
+
+- Defect: a tag holding a non-UTF-8 byte was accepted; once approved, every memory search failed and `chat` answered without memory. `memory search` and `approve --reviewer` with such a byte could end in a traceback.
+- Fix (`odysseus/memory/store.py`): refuse such content, source, tags and reviewer names; replace the characters when matching search text and already-stored tags.
+- Tests: 6 new cases in `tests/test_memory.py`, all failing before the fix. Two older audit tests failed when `test_memory.py` ran alone (record captured twice); fixed in the tests, assertions unchanged.
+- Suite: 335 passed (baseline 329) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.

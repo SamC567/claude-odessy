@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import sqlite3
+
 import pytest
 
 from odysseus.exceptions import ReviewInboxError
@@ -778,7 +780,7 @@ def test_quarantined_id_is_not_reused_and_a_second_quarantine_is_not_found(memor
     assert [row["id"] for row in memory_store.list_quarantined()] == [stored.id]
 
 
-def test_quarantine_is_audited_and_never_creates_its_table_unless_used(memory_store: MemoryStore, caplog):
+def test_quarantine_is_audited_and_never_creates_its_table_unless_used(memory_store: MemoryStore, caplog, monkeypatch):
     import logging
     import sqlite3
 
@@ -797,6 +799,8 @@ def test_quarantine_is_audited_and_never_creates_its_table_unless_used(memory_st
 
     _spoil(memory_store, stored.id, "status", "archived")
     audit_logger = logging.getLogger("odysseus.audit")
+    # Otherwise, run without the CLI tests, caplog sees every record twice.
+    monkeypatch.setattr(audit_logger, "propagate", False)
     audit_logger.addHandler(caplog.handler)
     try:
         with caplog.at_level(logging.INFO, logger="odysseus.audit"):
@@ -890,13 +894,15 @@ def test_restore_quarantined_refuses_an_id_that_is_in_use_and_keeps_both_rows(me
     assert [row["content"] for row in memory_store.list_quarantined()] == ["a fact"]
 
 
-def test_restore_quarantined_is_audited(memory_store: MemoryStore, caplog):
+def test_restore_quarantined_is_audited(memory_store: MemoryStore, caplog, monkeypatch):
     import logging
 
     stored = memory_store.submit_candidate(MemoryEntry("a fact", "user", 0.5))
     _spoil(memory_store, stored.id, "status", "archived")
     memory_store.quarantine(stored.id, reviewer="bob")
     audit_logger = logging.getLogger("odysseus.audit")
+    # Otherwise, run without the CLI tests, caplog sees every record twice.
+    monkeypatch.setattr(audit_logger, "propagate", False)
     audit_logger.addHandler(caplog.handler)
     try:
         with caplog.at_level(logging.INFO, logger="odysseus.audit"):
@@ -906,3 +912,57 @@ def test_restore_quarantined_is_audited(memory_store: MemoryStore, caplog):
     records = [r.getMessage() for r in caplog.records if "memory.restore_quarantined" in r.getMessage()]
     assert len(records) == 1
     assert f"id={stored.id}" in records[0] and "reviewer='carol'" in records[0]
+
+
+# A command-line argument holding a byte that is not UTF-8 reaches Python as a
+# lone surrogate ("\udcff"), which SQLite cannot store or compare.
+_BAD = "x\udcff"
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [{"content": _BAD}, {"source": _BAD}, {"tags": ("ok", _BAD)}],
+)
+def test_submit_refuses_text_that_is_not_valid_unicode(memory_store: MemoryStore, fields):
+    values = {"content": "I like tea", "source": "user", "confidence": 0.5, **fields}
+    with pytest.raises(ValueError, match="not valid Unicode"):
+        memory_store.submit_candidate(MemoryEntry(**values))
+    assert memory_store.list_pending() == []
+
+
+def test_already_stored_bad_tag_does_not_break_search(memory_store: MemoryStore):
+    stored = memory_store.submit_candidate(
+        MemoryEntry(content="I like tea", source="user", confidence=0.5)
+    )
+    memory_store.approve(stored.id, reviewer="tester")
+    with sqlite3.connect(memory_store.db_path) as conn:
+        # What earlier versions wrote for a tag given as b"x\xff".
+        conn.execute("UPDATE memory_entries SET tags = ?", ('["x\\udcff"]',))
+    conn.close()
+
+    assert [e.id for e in memory_store.query("tea")] == [stored.id]
+
+
+def test_query_tolerates_text_that_is_not_valid_unicode(memory_store: MemoryStore):
+    stored = memory_store.submit_candidate(
+        MemoryEntry(content="I like tea", source="user", confidence=0.5)
+    )
+    stored = memory_store.approve(stored.id, reviewer="tester")
+
+    assert memory_store.query("tea \udcff") == [stored]
+    assert "tea" in memory_store.matched_terms("tea \udcff", stored)
+
+
+def test_review_refuses_reviewer_that_is_not_valid_unicode(memory_store: MemoryStore):
+    stored = memory_store.submit_candidate(
+        MemoryEntry(content="I like tea", source="user", confidence=0.5)
+    )
+    for action in (
+        memory_store.approve,
+        memory_store.reject,
+        memory_store.quarantine,
+        memory_store.restore_quarantined,
+    ):
+        with pytest.raises(ReviewInboxError, match="not valid Unicode"):
+            action(stored.id, reviewer=_BAD)
+    assert memory_store.get(stored.id).status == MemoryStatus.PENDING

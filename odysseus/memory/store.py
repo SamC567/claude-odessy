@@ -80,6 +80,33 @@ _SQLITE_MAX_INT = 2**63 - 1
 _SQLITE_MIN_INT = -(2**63)
 
 
+def _is_utf8(text: str) -> bool:
+    """False for text holding a lone surrogate, which SQLite cannot take.
+
+    A command-line argument with a byte that is not UTF-8 arrives that way.
+    """
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _utf8_safe(text: str) -> str:
+    """``text`` with every character SQLite cannot take replaced by ``?``."""
+    return text.encode("utf-8", "replace").decode("utf-8")
+
+
+def _reviewer_name(reviewer: object, missing: str) -> str:
+    """The reviewer identity to record, or ``ReviewInboxError``."""
+    if not isinstance(reviewer, str) or not reviewer.strip():
+        raise ReviewInboxError(missing)
+    if not _is_utf8(reviewer):
+        raise ReviewInboxError("The reviewer name is not valid Unicode text")
+    # Keep the recorded identity free of stray whitespace.
+    return reviewer.strip()
+
+
 # English function words that say nothing about a query's topic. Without this,
 # almost any question ("What is the capital of France?") matched every approved
 # entry containing "the" or "what", so unrelated memories were injected into
@@ -123,7 +150,9 @@ def _searchable_text(content: str | None, tags_json: str | None) -> str:
         tags = []
     if isinstance(tags, list):
         parts.extend(t for t in tags if isinstance(t, str))
-    return _FIELD_SEP.join(parts).casefold()
+    # A row written before such text was refused must not make the SQL
+    # function raise, which would fail every search.
+    return _utf8_safe(_FIELD_SEP.join(parts)).casefold()
 
 
 def _query_terms(text: str) -> tuple[str, ...]:
@@ -136,6 +165,7 @@ def _query_terms(text: str) -> tuple[str, ...]:
     retrieval and its explanation (``MemoryStore.matched_terms``) cannot
     drift apart.
     """
+    text = _utf8_safe(text)
     # Strip surrounding punctuation so "pizza?" matches "pizza".
     # Stop words are not search terms on their own; the whole text is
     # still a term, so a query that *is* a stop word ("the") or a
@@ -252,6 +282,14 @@ class MemoryStore:
             raise TypeError(
                 f"submit_candidate expects a MemoryEntry, got {type(entry).__name__}"
             )
+        for name, values in (
+            ("content", (entry.content,)),
+            ("source", (entry.source,)),
+            ("tags", entry.tags),
+        ):
+            if not all(map(_is_utf8, values)):
+                # The value is not quoted: it could not be printed either.
+                raise ValueError(f"memory {name} is not valid Unicode text")
         status = MemoryStatus.PENDING
         reviewed_at = None
         reviewer = None
@@ -529,9 +567,7 @@ class MemoryStore:
         reviewer: str,
         expected: MemoryStatus = MemoryStatus.PENDING,
     ) -> MemoryEntry:
-        if not isinstance(reviewer, str) or not reviewer.strip():
-            raise ReviewInboxError("A non-empty reviewer is required for review decisions")
-        reviewer = reviewer.strip()  # keep the recorded identity free of stray whitespace
+        reviewer = _reviewer_name(reviewer, "A non-empty reviewer is required for review decisions")
         existing = self.get(entry_id)
         if existing is None:
             raise ReviewInboxError(f"No memory entry with id={entry_id}")
@@ -583,9 +619,9 @@ class MemoryStore:
         (use ``reject``/``retract``), so this is not a way to remove memory
         without a review decision. Returns the quarantined values.
         """
-        if not isinstance(reviewer, str) or not reviewer.strip():
-            raise ReviewInboxError("A non-empty reviewer is required to quarantine an entry")
-        reviewer = reviewer.strip()
+        reviewer = _reviewer_name(
+            reviewer, "A non-empty reviewer is required to quarantine an entry"
+        )
         if (
             isinstance(entry_id, bool)
             or not isinstance(entry_id, int)
@@ -646,9 +682,9 @@ class MemoryStore:
         Returns the restored values. ``ReviewInboxError`` if no such row is
         quarantined, or if its id is in use in memory again.
         """
-        if not isinstance(reviewer, str) or not reviewer.strip():
-            raise ReviewInboxError("A non-empty reviewer is required to restore a quarantined entry")
-        reviewer = reviewer.strip()
+        reviewer = _reviewer_name(
+            reviewer, "A non-empty reviewer is required to restore a quarantined entry"
+        )
         if (
             isinstance(entry_id, bool)
             or not isinstance(entry_id, int)
