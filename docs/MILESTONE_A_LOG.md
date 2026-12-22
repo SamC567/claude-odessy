@@ -4015,3 +4015,9 @@ Append-only log of scheduled-run changes.
 - Sync OK (dev at 255f667). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 396 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
 - Read through `ollama_provider.py`, `loopback.py`, `diagnostics.py` and `orchestrator.py`; found no defect worth changing.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — Hourly run 20:41 UTC: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at af9dbdf). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 396 passed. Notification sent 2026-11-19; not repeated.
+- Probed a blank `audit_log_path` (file and env): correctly refused. No defect found.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
