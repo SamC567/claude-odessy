@@ -296,8 +296,8 @@ def load_config(
 ) -> OdysseusConfig:
     """Load configuration from YAML + environment, with optional overrides.
 
-    A missing *default* file (or an empty file) just means "use the
-    defaults". An explicitly given ``path`` that does not exist is a
+    A missing *default* file (or an empty file, or a top-level name with no
+    value) just means "use the defaults". An explicitly given ``path`` that does not exist is a
     ``ConfigError`` (a typo'd path must not silently fall back to
     defaults). Also raises ``ConfigError`` for malformed YAML or values
     that fail validation.
@@ -307,6 +307,10 @@ def load_config(
         raise ConfigError(f"Config file not found: {yaml_path}")
     data = _read_yaml(yaml_path)
     unrecognised = _unrecognised_keys(data, os.environ)
+    # A name with no value (``model:`` with every key under it commented out)
+    # is YAML null: treat it as not given, so the defaults apply and
+    # environment overrides for that section still work.
+    data = {k: v for k, v in data.items() if v is not None}
     data = _apply_env_overrides(data)
     if overrides:
         for section, fields in overrides.items():

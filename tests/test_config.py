@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from odysseus.config import load_config
+from odysseus.config import OdysseusConfig, load_config
 from odysseus.exceptions import ConfigError
 
 
@@ -243,3 +243,22 @@ def test_unreadable_config_file_is_a_config_error(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "open", deny)
     with pytest.raises(ConfigError, match="Could not read config"):
         load_config(path)
+
+
+@pytest.mark.parametrize("name", [*OdysseusConfig.model_fields])
+def test_name_with_no_value_uses_the_default(tmp_path, name):
+    # e.g. a section header whose keys are all commented out
+    path = tmp_path / "config.yaml"
+    path.write_text(f"{name}:\n  # nothing set here\n", encoding="utf-8")
+
+    config = load_config(path)
+
+    assert getattr(config, name) == getattr(OdysseusConfig(), name)
+
+
+def test_env_override_applies_to_a_section_with_no_value(tmp_path, monkeypatch):
+    path = tmp_path / "config.yaml"
+    path.write_text("model:\n", encoding="utf-8")
+    monkeypatch.setenv("ODYSSEUS_MODEL__PROVIDER", "ollama")
+
+    assert load_config(path).model.provider == "ollama"

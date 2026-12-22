@@ -3904,3 +3904,12 @@ Append-only log of scheduled-run changes.
 - Suite: 335 passed (baseline 329) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F001 config name with no value (run 07:41 UTC)
+
+- Defect: a section header whose keys were all commented out (`model:`), or a bare `log_level:`, made every command (`health` included) fail validation, and environment overrides for that section could not apply.
+- Fix: `load_config` in `odysseus/config.py` treats a top-level name with no value as not given, so defaults apply. No migration needed; only previously rejected files behave differently.
+- Tests: 7 new cases in `tests/test_config.py`, all failing without the fix.
+- Suite: 342 passed (baseline 335) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
