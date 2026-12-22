@@ -262,3 +262,26 @@ def test_env_override_applies_to_a_section_with_no_value(tmp_path, monkeypatch):
     monkeypatch.setenv("ODYSSEUS_MODEL__PROVIDER", "ollama")
 
     assert load_config(path).model.provider == "ollama"
+
+
+@pytest.mark.parametrize(
+    "section, field",
+    [("model", "timeout_seconds"), ("health", "model_check_timeout_seconds")],
+)
+@pytest.mark.parametrize("value", [".inf", "1.0e+300", "86401"])
+def test_timeout_too_large_for_a_socket_is_rejected(tmp_path, section, field, value):
+    path = tmp_path / "config.yaml"
+    path.write_text(f"{section}:\n  {field}: {value}\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match=field):
+        load_config(path)
+
+
+def test_one_day_timeout_is_accepted(tmp_path):
+    path = tmp_path / "config.yaml"
+    path.write_text(
+        "model:\n  timeout_seconds: 86400\nhealth:\n  model_check_timeout_seconds: 86400\n",
+        encoding="utf-8",
+    )
+    config = load_config(path)
+    assert config.model.timeout_seconds == 86400
+    assert config.health.model_check_timeout_seconds == 86400

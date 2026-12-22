@@ -3931,3 +3931,12 @@ Append-only log of scheduled-run changes.
 - Suite: 351 passed (baseline 349) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F001 unbounded timeouts accepted by config (run 10:41 UTC)
+
+- Defect: `inf` or `1e300` for `model.timeout_seconds` or `health.model_check_timeout_seconds` passed validation, then every Ollama call or health check raised `OverflowError` (chat fell back to echo; health reported critical).
+- Fix: both are capped at 86400 seconds at load time. Migration note in `docs/INTEGRATION.md`; `config/default.yaml` comments state the range.
+- Tests: 7 new cases in `tests/test_config.py`; the 6 rejection cases fail without the fix, the 7th guards the accepted limit.
+- Suite: 358 passed (baseline 351) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings. Not covered: an `OllamaProvider` built directly in code, without config.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.

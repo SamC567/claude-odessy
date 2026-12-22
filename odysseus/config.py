@@ -29,6 +29,10 @@ DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config" / "defau
 
 _LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 
+# Upper bound for request timeouts (one day). An infinite or astronomically
+# large value overflows the socket layer, so every request would fail.
+_MAX_TIMEOUT_SECONDS = 86400
+
 
 class ModelProviderConfig(BaseModel):
     """Configuration for the replaceable model-provider layer (F003)."""
@@ -42,7 +46,7 @@ class ModelProviderConfig(BaseModel):
         description="Base URL for a local model server (e.g. Ollama).",
     )
     model_name: str = Field(default="llama3", description="Model identifier to request.")
-    timeout_seconds: float = Field(default=10.0, gt=0)
+    timeout_seconds: float = Field(default=10.0, gt=0, le=_MAX_TIMEOUT_SECONDS)
     max_retries: int = Field(default=1, ge=0)
 
     @field_validator("base_url")
@@ -114,7 +118,7 @@ class HealthConfig(BaseModel):
 
     disk_warn_percent: float = Field(default=85.0, ge=0, le=100)
     disk_critical_percent: float = Field(default=95.0, ge=0, le=100)
-    model_check_timeout_seconds: float = Field(default=3.0, gt=0)
+    model_check_timeout_seconds: float = Field(default=3.0, gt=0, le=_MAX_TIMEOUT_SECONDS)
     ram_warn_available_percent: float = Field(default=15.0, ge=0, le=100)
     ram_critical_available_percent: float = Field(default=5.0, ge=0, le=100)
     gpu_vram_warn_free_percent: float = Field(default=5.0, ge=0, le=100)

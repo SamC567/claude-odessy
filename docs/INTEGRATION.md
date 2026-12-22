@@ -79,6 +79,9 @@ free disk space.
 - Environment overrides: `ODYSSEUS_<SECTION>__<FIELD>=value`; the top-level
   `log_level` is `ODYSSEUS_LOG_LEVEL` (see `config/.env.example`).
 - Programmatic overrides: `load_config(path, overrides={"model": {"provider": "ollama"}})`.
+- `model.timeout_seconds` and `health.model_check_timeout_seconds` must be
+  more than 0 and at most 86400. Migration: a config with a larger value or
+  `inf` now fails to load with `ConfigError`.
 
 ## Suggested integration adapters (not yet built — build only if the
 original repo's interfaces differ from the ones above)
