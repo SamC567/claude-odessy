@@ -3861,3 +3861,8 @@ Append-only log of scheduled-run changes.
 - The field description said a relative path is taken from the project root; the CLI resolves it against the working directory. Text fixed in `odysseus/config.py` and `config/default.yaml`; no behaviour change, so no new test.
 - Open (unchanged): running from another directory uses a different `data/` folder. Changing that would need a migration note for existing databases.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+
+## 2026-12-22 — Hourly run: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at da3dca0). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 325 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
