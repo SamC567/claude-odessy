@@ -33,6 +33,11 @@ _LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 # large value overflows the socket layer, so every request would fail.
 _MAX_TIMEOUT_SECONDS = 86400
 
+# Upper bound for retries after the first attempt. A slow or failing server is
+# tried this many more times before the fallback answers, so a huge value means
+# the fallback is in practice never reached.
+_MAX_RETRIES = 100
+
 
 class ModelProviderConfig(BaseModel):
     """Configuration for the replaceable model-provider layer (F003)."""
@@ -47,7 +52,7 @@ class ModelProviderConfig(BaseModel):
     )
     model_name: str = Field(default="llama3", description="Model identifier to request.")
     timeout_seconds: float = Field(default=10.0, gt=0, le=_MAX_TIMEOUT_SECONDS)
-    max_retries: int = Field(default=1, ge=0)
+    max_retries: int = Field(default=1, ge=0, le=_MAX_RETRIES)
 
     @field_validator("base_url")
     @classmethod

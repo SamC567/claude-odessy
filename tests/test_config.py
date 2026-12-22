@@ -299,3 +299,17 @@ def test_blank_db_path_from_environment_is_rejected(monkeypatch):
     monkeypatch.setenv("ODYSSEUS_MEMORY__DB_PATH", "")
     with pytest.raises(ConfigError, match="memory.db_path"):
         load_config()
+
+
+@pytest.mark.parametrize("value", ["101", "1000000000"])
+def test_max_retries_that_would_keep_the_fallback_waiting_is_rejected(tmp_path, value):
+    path = tmp_path / "c.yaml"
+    path.write_text(f"model:\n  max_retries: {value}\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match="max_retries"):
+        load_config(path)
+
+
+def test_largest_accepted_max_retries(tmp_path):
+    path = tmp_path / "c.yaml"
+    path.write_text("model:\n  max_retries: 100\n", encoding="utf-8")
+    assert load_config(path).model.max_retries == 100

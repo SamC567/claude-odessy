@@ -13,7 +13,7 @@ model:
   base_url: http://localhost:11434
   model_name: llama3
   timeout_seconds: 10.0   # more than 0, at most 86400
-  max_retries: 1
+  max_retries: 1          # retries after the first attempt, 0 to 100
 
 memory:
   db_path: data/odysseus_memory.sqlite3   # relative to the working directory

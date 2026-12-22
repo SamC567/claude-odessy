@@ -3949,3 +3949,12 @@ Append-only log of scheduled-run changes.
 - Suite: 362 passed (baseline 358) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F001/F003 unbounded `model.max_retries` accepted by config (run 12:41 UTC)
+
+- Defect: `model.max_retries` had no upper limit. With a server that times out or answers 5xx, a huge value kept retrying, so in practice the fallback never answered.
+- Fix: `odysseus/config.py` accepts 0 to 100. Migration note in `docs/INTEGRATION.md`; `config/default.yaml` comment states the range.
+- Tests: 3 new cases in `tests/test_config.py`; the 2 rejection cases fail without the fix, the third guards the accepted limit.
+- Suite: 365 passed (baseline 362) on Python 3.13. Self-review against `jarvis-review`: no open findings. Not covered: an `OllamaProvider` built directly in code, without config.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
