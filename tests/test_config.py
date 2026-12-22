@@ -369,3 +369,26 @@ def test_rejected_base_url_never_echoes_its_password(tmp_path, url):
     assert "hunter2" not in message
     # A printed traceback must not carry it either.
     assert "hunter2" not in "".join(traceback.format_exception(excinfo.value))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # Syntax errors on, or right next to, the line holding the password.
+        # These guard existing behaviour: PyYAML quotes no source line when it
+        # reads from a file, but does when it is given a string.
+        "model:\n  base_url: http://user: s3cretpw@localhost:11434\n",
+        'model:\n  base_url: "http://user:s3cretpw@localhost:11434\n',
+        'model:\n  base_url: "http://user:s3cretpw@localhost:11434" extra\n',
+        "model:\n  base_url: {http://user:s3cretpw@localhost:11434\n",
+        # The whole section written as a bare URL.
+        "model: http://user:s3cretpw@localhost:11434\n",
+    ],
+)
+def test_unparsable_config_never_echoes_a_password(tmp_path, text):
+    path = tmp_path / "config.yaml"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(ConfigError) as excinfo:
+        load_config(path)
+    shown = "".join(traceback.format_exception(excinfo.value))
+    assert "s3cretpw" not in shown

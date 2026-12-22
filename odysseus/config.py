@@ -357,7 +357,8 @@ def load_config(
         config = OdysseusConfig.model_validate(data)
     except ValidationError as exc:
         errors = exc.errors(include_input=False, include_url=False)
-        if any(e["loc"] == ("model", "base_url") for e in errors):
+        # ("model",) covers the whole section written as a bare URL string.
+        if any(e["loc"] in (("model",), ("model", "base_url")) for e in errors):
             # pydantic's own text repeats the rejected value, and a URL can
             # carry a password. List the problems without any input values,
             # and drop the cause so a traceback cannot show them either.

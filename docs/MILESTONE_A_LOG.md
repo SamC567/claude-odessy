@@ -3994,3 +3994,13 @@ Append-only log of scheduled-run changes.
 - Suite: 391 passed (baseline 387) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings. Not covered: a YAML syntax error on the same line can still quote it.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F001 `model:` written as a URL printed its password (run 17:41 UTC)
+
+- Defect: `model: http://user:pass@host` (the section given as a bare string) was rejected with an error that repeated the value, password included.
+- Fix (`odysseus/config.py`): errors on the `model` section itself are redacted like `model.base_url` errors. No migration needed.
+- Correction to the 16:41 note: a YAML syntax error does not quote the line. PyYAML omits the source line when reading from a file, as the loader does; 4 guard cases now cover this.
+- Tests: 5 new cases in `tests/test_config.py`; 1 fails without the fix, 4 guard existing behaviour.
+- Suite: 396 passed (baseline 391) on Python 3.13. Python 3.12 not run (no pytest for it in this container). Self-review against `jarvis-review`: no open findings. Not covered: an undefined YAML alias name is still quoted in its error.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
