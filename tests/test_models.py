@@ -632,3 +632,16 @@ def test_ollama_non_json_reply_from_any_session_gets_the_same_message():
         provider.generate(GenerationRequest(prompt="hello"))
     assert "not JSON" in str(excinfo.value)
     assert "after 1 attempt(s)" in str(excinfo.value)
+
+
+@pytest.mark.parametrize("body", [b"<html>some other app</html>", b""])
+def test_ollama_health_check_rejects_non_json_tags_body(body):
+    """A server whose /api/tags is not JSON cannot serve generate: unhealthy."""
+    response = requests.Response()
+    response.status_code = 200
+    response._content = body
+    provider = OllamaProvider(session=_FakeSession(get_result=response))
+    healthy, detail = provider.health_check()
+    assert not healthy
+    assert "not JSON" in detail
+    assert "some other app" not in detail  # the body is never quoted

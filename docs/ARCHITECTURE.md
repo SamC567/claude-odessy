@@ -198,7 +198,7 @@ odysseus/
 
 - `MemoryStore.query` (F009) orders results by how many distinct query terms an entry matches before confidence/recency; previously ordering was confidence-only, so with the orchestrator's limit of 3 a high-confidence entry sharing one common word ("the") could push the relevant entry out of the context.
 
-- `OllamaProvider.health_check` (F003/F073) treats `"models": null` from `/api/tags` as "no models installed" (unhealthy, diagnostics WARNING) and a non-list `models` value as an unreadable list; previously either raised `TypeError` out of `health_check`, which must not raise, and diagnostics reported a crashed check (CRITICAL). Tested against a simulated server only.
+- `OllamaProvider.health_check` (F003/F073) treats `"models": null` from `/api/tags` as "no models installed" (unhealthy, diagnostics WARNING) and a non-list `models` value as an unreadable list; previously either raised `TypeError` out of `health_check`, which must not raise, and diagnostics reported a crashed check (CRITICAL). A `/api/tags` body that is not JSON at all (another program on the port) is unhealthy (diagnostics WARNING); previously it was reported healthy although every `generate` call failed. Tested against a simulated server only.
 
 - Config env overrides (F001) honour `ODYSSEUS_LOG_LEVEL` for the top-level `log_level` field (documented in `config/.env.example` but previously silently ignored, since only `SECTION__FIELD` names were applied). A single-segment section name such as `ODYSSEUS_MODEL` is still ignored.
 

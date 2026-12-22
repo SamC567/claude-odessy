@@ -3922,3 +3922,12 @@ Append-only log of scheduled-run changes.
 - Suite: 349 passed (baseline 342) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F003/F073 health check passed a non-Ollama server (run 09:41 UTC)
+
+- Defect: a 200 answer from `/api/tags` that was not JSON (another program on the port) was reported healthy, while every `generate` call to it failed.
+- Fix: `OllamaProvider.health_check` reports it unhealthy (diagnostics WARNING) without quoting the body. Valid JSON with an unreadable model list is still reported reachable, as decided on 2026-11-11. No migration needed.
+- Tests: 2 new cases in `tests/test_models.py`, both failing without the fix. Simulated server only, no live Ollama.
+- Suite: 351 passed (baseline 349) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.

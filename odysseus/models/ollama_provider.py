@@ -254,14 +254,23 @@ class OllamaProvider(ModelProvider):
         try:
             # ``"models": null`` is what some Ollama versions send when nothing
             # is installed: that is an empty list, not an unreadable one.
-            models = resp.json().get("models") or []
+            try:
+                data = resp.json()
+            except ValueError:
+                # ``generate`` cannot use a server that answers like this, so
+                # do not report it healthy. The body is not quoted.
+                return False, (
+                    f"No Ollama server at {self.base_url}: the server answered with a body "
+                    "that is not JSON (is something other than Ollama listening on this address?)"
+                )
+            models = data.get("models") or []
             if not isinstance(models, list):
                 raise ValueError("'models' is not a list")
             names = {
                 m["name"] for m in models if isinstance(m, dict) and isinstance(m.get("name"), str)
             }
         except (ValueError, AttributeError):
-            # Reachable but unparseable /api/tags: don't claim the model is missing.
+            # JSON, but not a readable model list: don't claim the model is missing.
             return True, f"Ollama server reachable at {self.base_url} (model list unreadable)"
         wanted = self.model_name
         if wanted in names or (":" not in wanted and f"{wanted}:latest" in names):
