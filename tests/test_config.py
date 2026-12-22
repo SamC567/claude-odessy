@@ -313,3 +313,36 @@ def test_largest_accepted_max_retries(tmp_path):
     path = tmp_path / "c.yaml"
     path.write_text("model:\n  max_retries: 100\n", encoding="utf-8")
     assert load_config(path).model.max_retries == 100
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://127.0.0.1:99999",
+        "http://127.0.0.1:abc",
+        "http://127.0.0.1:0",  # the HTTP client silently uses port 80 instead
+        "http://127.0.0.1 :11434",
+        "http://a..b:11434",
+        "http://localhost:11434?key=1",
+        "http://localhost:11434?",
+        "http://localhost:11434#x",
+        "http://localhost:11434/#",
+    ],
+)
+def test_unusable_model_base_url_is_rejected(url):
+    with pytest.raises(ConfigError, match="model.base_url"):
+        load_config(overrides={"model": {"base_url": url}})
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://localhost",
+        "http://localhost.:11434",
+        "http://127.0.0.1:65535",
+        "http://[::1]:11434",
+        "https://localhost:11434/ollama/",
+    ],
+)
+def test_usable_model_base_url_is_accepted(url):
+    assert load_config(overrides={"model": {"base_url": url}}).model.base_url == url

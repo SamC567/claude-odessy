@@ -66,6 +66,20 @@ class ModelProviderConfig(BaseModel):
             # base_url is echoed in diagnostics/audit output; credentials
             # embedded in it would leak there and into the config file.
             raise ValueError("model.base_url must not embed credentials (user:pass@host)")
+        try:
+            port = parsed.port  # raises for a non-numeric or out-of-range port
+        except ValueError:
+            port = 0
+        if port == 0:
+            # The HTTP client reads port 0 as "no port" and connects to the
+            # scheme's default instead of the address that was written.
+            raise ValueError("model.base_url port must be a number from 1 to 65535")
+        if any(c.isspace() for c in parsed.netloc) or ".." in parsed.hostname:
+            raise ValueError("model.base_url host is not valid (space or empty label)")
+        if "?" in value or "#" in value:
+            # API paths are appended to base_url, so they would end up inside
+            # the query or fragment and never reach the server.
+            raise ValueError("model.base_url must not contain '?' or '#'")
         return value.strip()
 
     @model_validator(mode="after")

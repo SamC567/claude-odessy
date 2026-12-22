@@ -10,7 +10,7 @@ identity:
 
 model:
   provider: echo        # "echo" (always available) or "ollama" (local server)
-  base_url: http://localhost:11434
+  base_url: http://localhost:11434  # port 1 to 65535; no '?' or '#'
   model_name: llama3
   timeout_seconds: 10.0   # more than 0, at most 86400
   max_retries: 1          # retries after the first attempt, 0 to 100

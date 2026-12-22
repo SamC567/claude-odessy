@@ -3976,3 +3976,12 @@ Append-only log of scheduled-run changes.
 - Suite: 373 passed (baseline 366) on Python 3.13 and 3.12. CLI checked end to end (`show`, `health`, `quarantine`, `list-quarantined`). Self-review against `jarvis-review`: no open findings.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F001/F003 unusable `model.base_url` accepted by config (run 15:41 UTC)
+
+- Defect: an invalid port, a space or empty label in the host, or a `?` / `#` passed validation, then every model call failed. Port 0 silently connected to port 80.
+- Fix: `odysseus/config.py` rejects these at load time. Migration note in `docs/INTEGRATION.md`.
+- Tests: 14 new cases in `tests/test_config.py`; the 9 rejection cases fail without the fix, the 5 others guard accepted URLs.
+- Suite: 387 passed (baseline 373) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings. Not covered: an `OllamaProvider` built directly in code.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.

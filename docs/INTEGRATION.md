@@ -82,6 +82,10 @@ free disk space.
 - `model.timeout_seconds` and `health.model_check_timeout_seconds` must be
   more than 0 and at most 86400. Migration: a config with a larger value or
   `inf` now fails to load with `ConfigError`.
+- `model.base_url` must have a usable host and port (1 to 65535, or none) and
+  no `?` or `#`. Migration: such values now fail to load with `ConfigError`.
+  Port 0 used to connect to the default port (80 for http); write that port
+  if it was intended.
 - `model.max_retries` must be 0 to 100. Migration: a config with a larger value
   now fails to load with `ConfigError`.
 - `memory.db_path` must be a file path: blank or `:memory:` is a `ConfigError`.
