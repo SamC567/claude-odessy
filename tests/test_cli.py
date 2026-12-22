@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+import io
+import json
+import sys
+
+import pytest
+
 from odysseus.cli import main
 
 
@@ -1030,3 +1036,49 @@ def test_cli_memory_restore_quarantined_refuses_an_entry_that_is_not_quarantined
 
     assert main(base + ["list-pending"]) == 0
     assert "[1]" in capsys.readouterr().out
+
+
+def _narrow_stdout(monkeypatch, encoding, errors="strict"):
+    """Replace stdout with one like a legacy Windows console or redirect."""
+    stream = io.TextIOWrapper(io.BytesIO(), encoding=encoding, errors=errors, newline="\n")
+    monkeypatch.setattr(sys, "stdout", stream)
+
+    def read() -> str:
+        stream.flush()
+        return stream.buffer.getvalue().decode(encoding)
+
+    return read
+
+
+@pytest.mark.parametrize(
+    "command",
+    [["memory", "list-pending"], ["memory", "show", "1"], ["memory", "show", "1", "--raw"]],
+)
+def test_text_outside_the_output_encoding_is_escaped_not_fatal(tmp_path, monkeypatch, command):
+    config = _write_config(tmp_path)
+    remember = ["memory", "remember", "café ☕", "--source", "u", "--confidence", "0.1"]
+    assert main(["--config", str(config), *remember]) == 0
+
+    read = _narrow_stdout(monkeypatch, "cp1252")
+
+    assert main(["--config", str(config), *command]) == 0
+    assert "café \\u2615" in read()
+
+
+def test_chosen_output_error_handler_is_kept(tmp_path, monkeypatch):
+    config = _write_config(tmp_path)
+    read = _narrow_stdout(monkeypatch, "ascii", errors="replace")
+
+    assert main(["--config", str(config), "chat", "☕"]) == 0
+    assert "You said: '?'" in read()
+
+
+@pytest.mark.parametrize("encoding", ["ascii", "cp1252", "utf-8"])
+def test_config_show_stays_valid_json_in_any_output_encoding(tmp_path, monkeypatch, encoding):
+    config = _write_config(tmp_path)
+    name = "Jarvïs ☕ \U0001f600"
+    monkeypatch.setenv("ODYSSEUS_IDENTITY__NAME", name)
+    read = _narrow_stdout(monkeypatch, encoding)
+
+    assert main(["--config", str(config), "config", "show"]) == 0
+    assert json.loads(read())["identity"]["name"] == name

@@ -3913,3 +3913,12 @@ Append-only log of scheduled-run changes.
 - Suite: 342 passed (baseline 335) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F001 CLI crashed on consoles that cannot encode stored text (run 08:41 UTC)
+
+- Defect: with a cp1252, cp437 or ASCII output (Windows console code page or redirected output), `chat`, `memory list-pending` and `memory show` ended in a `UnicodeEncodeError` traceback when text had a character the encoding lacks.
+- Fix: `odysseus/cli.py` shows such characters as backslash escapes; an error handler set through `PYTHONIOENCODING` is kept. `config show` uses JSON's own escapes in that case, so its output stays valid JSON. No migration needed.
+- Tests: 7 new cases in `tests/test_cli.py`; 5 fail without the fix, the other 2 guard behaviour that already worked. Windows was simulated on Linux, not tested.
+- Suite: 349 passed (baseline 342) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.

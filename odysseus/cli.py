@@ -109,6 +109,20 @@ def _print_error(exc: object) -> None:
     print("error: " + "\n  ".join(_printable(line) for line in lines), file=sys.stderr)
 
 
+def _tolerate_unencodable_output() -> None:
+    """Escape, rather than crash on, characters the output encoding lacks.
+
+    A Windows console code page or redirected output (cp1252, cp437) cannot
+    encode all the text that memory and models hold, and Python's default
+    ``strict`` handler raises ``UnicodeEncodeError`` part way through a
+    listing. The encoding is left alone; an error handler the user chose
+    (``PYTHONIOENCODING=cp1252:replace``) is kept.
+    """
+    reconfigure = getattr(sys.stdout, "reconfigure", None)
+    if reconfigure is not None and sys.stdout.errors in ("strict", "surrogateescape"):
+        reconfigure(errors="backslashreplace")
+
+
 def _build_orchestrator(config_path: str | None) -> tuple[Orchestrator, object]:
     config = load_config(config_path)
     configure_logging(config.log_level, audit_log_path=config.audit_log_path)
@@ -444,7 +458,14 @@ def cmd_memory_restore_quarantined(args: argparse.Namespace) -> int:
 
 def cmd_config_show(args: argparse.Namespace) -> int:
     _, config = _build_orchestrator(args.config)
-    print(config.model_dump_json(indent=2))
+    text = config.model_dump_json(indent=2)
+    try:
+        text.encode(getattr(sys.stdout, "encoding", None) or "utf-8")
+    except UnicodeEncodeError:
+        # The backslash escapes used for other output are not all valid JSON
+        # (\\xe9, \\U0001f600), so escape with JSON's own \\uXXXX instead.
+        text = json.dumps(config.model_dump(mode="json"), indent=2)
+    print(text)
     return 0
 
 
@@ -565,6 +586,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
+    _tolerate_unencodable_output()
     args = parser.parse_args(argv)
     try:
         return args.func(args)
