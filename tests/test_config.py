@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import traceback
 import os
 from pathlib import Path
 
@@ -346,3 +347,25 @@ def test_unusable_model_base_url_is_rejected(url):
 )
 def test_usable_model_base_url_is_accepted(url):
     assert load_config(overrides={"model": {"base_url": url}}).model.base_url == url
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://bob:hunter2@localhost:11434",
+        "bob:hunter2@localhost:11434",
+        "ftp://bob:hunter2@localhost",
+        # urlparse itself refuses this one and quotes the whole netloc
+        "http://bob:hunter2@local\uff03host",
+    ],
+)
+def test_rejected_base_url_never_echoes_its_password(tmp_path, url):
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(f"model:\n  base_url: '{url}'\n", encoding="utf-8")
+    with pytest.raises(ConfigError) as excinfo:
+        load_config(config_path)
+    message = str(excinfo.value)
+    assert "model.base_url" in message
+    assert "hunter2" not in message
+    # A printed traceback must not carry it either.
+    assert "hunter2" not in "".join(traceback.format_exception(excinfo.value))

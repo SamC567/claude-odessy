@@ -3985,3 +3985,12 @@ Append-only log of scheduled-run changes.
 - Suite: 387 passed (baseline 373) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings. Not covered: an `OllamaProvider` built directly in code.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F001 rejected `model.base_url` printed its password (run 16:41 UTC)
+
+- Defect: a `base_url` with `user:pass@` was refused, but the error repeated the whole value, password included, on the terminal.
+- Fix (`odysseus/config.py`): when `model.base_url` is rejected, the error lists the problems without input values and keeps no chained cause. No migration needed.
+- Tests: 4 new cases in `tests/test_config.py`, all failing without the fix.
+- Suite: 391 passed (baseline 387) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings. Not covered: a YAML syntax error on the same line can still quote it.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.

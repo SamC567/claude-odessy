@@ -59,7 +59,11 @@ class ModelProviderConfig(BaseModel):
     def _base_url_is_http(cls, value: str) -> str:
         # A malformed endpoint (no scheme, ftp://, empty host) would otherwise
         # only fail at request time, deep inside the provider.
-        parsed = urlparse(value.strip())
+        try:
+            parsed = urlparse(value.strip())
+        except ValueError:
+            # Its message can quote the whole netloc, password included.
+            raise ValueError("model.base_url is not a valid URL") from None
         if parsed.scheme not in ("http", "https") or not parsed.hostname:
             raise ValueError("model.base_url must be an http(s) URL with a host")
         if parsed.username is not None or parsed.password is not None:
@@ -352,6 +356,15 @@ def load_config(
     try:
         config = OdysseusConfig.model_validate(data)
     except ValidationError as exc:
+        errors = exc.errors(include_input=False, include_url=False)
+        if any(e["loc"] == ("model", "base_url") for e in errors):
+            # pydantic's own text repeats the rejected value, and a URL can
+            # carry a password. List the problems without any input values,
+            # and drop the cause so a traceback cannot show them either.
+            problems = "; ".join(
+                f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in errors
+            )
+            raise ConfigError(f"Invalid configuration: {problems}") from None
         raise ConfigError(f"Invalid configuration: {exc}") from exc
     config._unrecognised_keys = unrecognised
     return config
