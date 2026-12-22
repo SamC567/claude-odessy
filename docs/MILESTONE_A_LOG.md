@@ -3958,3 +3958,12 @@ Append-only log of scheduled-run changes.
 - Suite: 365 passed (baseline 362) on Python 3.13. Self-review against `jarvis-review`: no open findings. Not covered: an `OllamaProvider` built directly in code, without config.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F009 one non-text `content` value broke all submissions and searches (run 13:41 UTC)
+
+- Defect: a row whose `content` had been hand-edited to a BLOB made every `submit_candidate` raise a raw `TypeError` and every memory search fail, including searches unrelated to that row.
+- Fix: `odysseus/memory/store.py` leaves non-text content out of the duplicate check and the search text. `health` still reports the row and `quarantine` still moves it aside. No migration needed.
+- Tests: 1 new case in `tests/test_memory.py`, failing without the fix.
+- Suite: 366 passed (baseline 365) on Python 3.13 and 3.12. Self-review against `jarvis-review`: approve. Not checked: a TEXT value holding invalid UTF-8 bytes.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.

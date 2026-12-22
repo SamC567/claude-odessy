@@ -143,7 +143,8 @@ def _searchable_text(content: str | None, tags_json: str | None) -> str:
     its content alone (``_row_to_entry`` still reports it as corrupt if it
     is returned).
     """
-    parts = [content or ""]
+    # Likewise content that is not text (a hand-edited BLOB arrives as bytes).
+    parts = [content if isinstance(content, str) else ""]
     try:
         tags = json.loads(tags_json) if tags_json else []
     except (ValueError, TypeError):
@@ -359,13 +360,16 @@ class MemoryStore:
         count, so a previously rejected fact can be proposed again.
 
         With ``conn`` the lookup runs on that connection (inside the caller's
-        transaction) and sqlite3 errors are left for the caller to convert."""
+        transaction) and sqlite3 errors are left for the caller to convert.
+        A row whose content is not text is skipped: it cannot equal ``content``,
+        and must not stop other facts from being stored."""
         wanted = " ".join(content.split()).casefold()
         sql = "SELECT * FROM memory_entries WHERE status IN (?, ?) ORDER BY id ASC"
         params = (MemoryStatus.PENDING.value, MemoryStatus.APPROVED.value)
         rows = self._read(sql, params) if conn is None else conn.execute(sql, params).fetchall()
         for row in rows:
-            if " ".join(row["content"].split()).casefold() == wanted:
+            stored = row["content"]
+            if isinstance(stored, str) and " ".join(stored.split()).casefold() == wanted:
                 return _row_to_entry(row)
         return None
 

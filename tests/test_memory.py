@@ -966,3 +966,22 @@ def test_review_refuses_reviewer_that_is_not_valid_unicode(memory_store: MemoryS
         with pytest.raises(ReviewInboxError, match="not valid Unicode"):
             action(stored.id, reviewer=_BAD)
     assert memory_store.get(stored.id).status == MemoryStatus.PENDING
+
+
+def test_non_text_content_in_one_row_does_not_block_other_memory(memory_store: MemoryStore):
+    """F009: a hand-edited BLOB must not fail every submission and search."""
+    good = memory_store.submit_candidate(MemoryEntry("Sam drinks green tea", "user", 0.9))
+    good = memory_store.approve(good.id, reviewer="alice")
+    bad = memory_store.submit_candidate(MemoryEntry("a fact", "note", 0.5))
+    memory_store.approve(bad.id, reviewer="alice")
+    _spoil(memory_store, bad.id, "content", b"a fact")
+
+    new = memory_store.submit_candidate(MemoryEntry("Sam likes hiking", "user", 0.5))
+
+    assert new.status == MemoryStatus.PENDING
+    assert memory_store.find_duplicate("something else") is None
+    assert memory_store.query("tea") == [good]
+    # The damaged row is still reported, and can still be moved aside.
+    assert memory_store.unreadable_entry_ids() == [bad.id]
+    memory_store.quarantine(bad.id, reviewer="bob")
+    assert memory_store.unreadable_entry_ids() == []
