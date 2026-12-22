@@ -4026,3 +4026,11 @@ Append-only log of scheduled-run changes.
 
 - Sync OK (dev at 144d5da). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 396 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — Feature status record and compatibility audit proposal (run 22:41 UTC)
+
+- Added `docs/FEATURE_STATUS.md` (F001, F003, F009, F073 all TESTED; other IDs SPECIFICATION REQUIRED; open questions for the owner). It is not the catalogue and invents no definitions.
+- Added `docs/COMPATIBILITY_AUDIT.md`: the read-only audit of the real Odysseus, PROPOSED and not performed. It had been noted on 2026-11-17 but never written up.
+- No code change. Full suite: 396 passed (Python 3.13). The two CLI commands in the audit document were run here with no Ollama server (health warns, chat falls back to echo). Self-review against `jarvis-review` (documentation only): no open findings.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
