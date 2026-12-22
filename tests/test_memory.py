@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 
 import pytest
 
-from odysseus.exceptions import ReviewInboxError
+from odysseus.exceptions import MemoryError_, ReviewInboxError
 from odysseus.memory.models import MemoryEntry, MemoryStatus
 from odysseus.memory.store import MemoryStore
 
@@ -985,3 +986,38 @@ def test_non_text_content_in_one_row_does_not_block_other_memory(memory_store: M
     assert memory_store.unreadable_entry_ids() == [bad.id]
     memory_store.quarantine(bad.id, reviewer="bob")
     assert memory_store.unreadable_entry_ids() == []
+
+
+@pytest.mark.parametrize(
+    "column", ["content", "source", "confidence", "status", "tags", "created_at", "reviewer"]
+)
+def test_text_that_is_not_utf8_spoils_only_its_own_row(memory_store: MemoryStore, column):
+    good, bad = (
+        memory_store.submit_candidate(MemoryEntry(content=text, source="user", confidence=0.5))
+        for text in ("good apple", "bad banana")
+    )
+    memory_store.approve(good.id, reviewer="alice")
+    memory_store.approve(bad.id, reviewer="alice")
+    with closing(sqlite3.connect(memory_store.db_path)) as conn, conn:
+        conn.execute(
+            f"UPDATE memory_entries SET {column} = CAST(x'ff41' AS TEXT) WHERE id = ?", (bad.id,)
+        )
+
+    def stored(table):
+        with closing(sqlite3.connect(memory_store.db_path)) as conn:
+            sql = f"SELECT typeof({column}), hex({column}) FROM {table} WHERE id = ?"
+            return conn.execute(sql, (bad.id,)).fetchone()
+
+    assert [e.content for e in memory_store.query("apple")] == ["good apple"]
+    new = MemoryEntry(content="new fact", source="user", confidence=0.5)
+    assert memory_store.submit_candidate(new).status == MemoryStatus.PENDING
+    assert memory_store.unreadable_entry_ids() == [bad.id]
+    with pytest.raises(MemoryError_, match=f"{column} is not valid UTF-8"):
+        memory_store.get(bad.id)
+
+    # Quarantine and restore keep the stored bytes exactly.
+    memory_store.quarantine(bad.id, reviewer="bob")
+    assert stored("memory_quarantine") == ("text", "FF41")
+    assert [row["id"] for row in memory_store.list_quarantined()] == [bad.id]
+    memory_store.restore_quarantined(bad.id, reviewer="bob")
+    assert stored("memory_entries") == ("text", "FF41")

@@ -97,6 +97,29 @@ def _utf8_safe(text: str) -> str:
     return text.encode("utf-8", "replace").decode("utf-8")
 
 
+def _decode_stored(raw: bytes | None) -> str | None:
+    """A stored TEXT value as ``str``, whatever bytes it holds.
+
+    SQLite does not check that TEXT is valid UTF-8, and the default decoder
+    fails the whole statement on the first value that is not, taking every
+    other row with it. Bytes that are not UTF-8 are kept as lone surrogates,
+    so ``_row_to_entry`` can refuse just that row.
+    """
+    return None if raw is None else raw.decode("utf-8", "surrogateescape")
+
+
+def _searchable_bytes(content: bytes | None, tags_json: bytes | None) -> str:
+    """``_searchable_text`` for the SQL function.
+
+    The values are passed as BLOBs because ``sqlite3`` cannot hand a TEXT
+    argument that is not UTF-8 to a Python function.
+    """
+    return _searchable_text(
+        None if content is None else content.decode("utf-8", "replace"),
+        None if tags_json is None else tags_json.decode("utf-8", "replace"),
+    )
+
+
 def _reviewer_name(reviewer: object, missing: str) -> str:
     """The reviewer identity to record, or ``ReviewInboxError``."""
     if not isinstance(reviewer, str) or not reviewer.strip():
@@ -199,6 +222,11 @@ def _decode_tags(tags_json: str | None) -> tuple[str, ...]:
 
 
 def _row_to_entry(row: sqlite3.Row) -> MemoryEntry:
+    for name in _ENTRY_COLUMNS:
+        value = row[name]
+        if isinstance(value, str) and not _is_utf8(value):
+            # The value is not quoted: it could not be printed either.
+            raise MemoryError_(f"Corrupt memory row id={row['id']}: {name} is not valid UTF-8 text")
     try:
         return MemoryEntry(
             id=row["id"],
@@ -249,6 +277,7 @@ class MemoryStore:
         except sqlite3.Error as exc:
             raise MemoryError_(f"Could not open memory database at {self.db_path}: {exc}") from exc
         conn.row_factory = sqlite3.Row
+        conn.text_factory = _decode_stored
         return conn
 
     def _read(self, sql: str, params=(), *, one: bool = False, setup=None):
@@ -498,7 +527,11 @@ class MemoryStore:
         # duplicate check uses). Tags are searched too, so an entry filed
         # under a tag is found by that word even when its content does not
         # repeat it.
-        match = "searchable(content, tags) LIKE ? ESCAPE '\\'"
+        # Content that is not text (a BLOB) is left out of the search.
+        match = (
+            "searchable(CASE WHEN typeof(content) = 'text' THEN CAST(content AS BLOB) END, "
+            "CAST(tags AS BLOB)) LIKE ? ESCAPE '\\'"
+        )
         clauses = " OR ".join([match] * len(patterns))
         # Relevance first: an entry matching more of the query's distinct
         # terms outranks one matching fewer, so a high-confidence entry that
@@ -513,7 +546,7 @@ class MemoryStore:
             f"ORDER BY {relevance} DESC, confidence DESC, created_at DESC LIMIT ?",
             params,
             setup=lambda conn: conn.create_function(
-                "searchable", 2, _searchable_text, deterministic=True
+                "searchable", 2, _searchable_bytes, deterministic=True
             ),
         )
         return [_row_to_entry(r) for r in rows]
@@ -655,11 +688,13 @@ class MemoryStore:
                     )
                 values = [row[name] for name in _ENTRY_COLUMNS]
                 conn.execute(_QUARANTINE_SCHEMA)
+                # Copied inside SQLite, so each value (including TEXT that is
+                # not UTF-8) is stored byte for byte.
                 conn.execute(
                     f"INSERT INTO memory_quarantine "
                     f"({', '.join(_ENTRY_COLUMNS)}, quarantined_at, quarantined_by) "
-                    f"VALUES ({', '.join('?' * (len(_ENTRY_COLUMNS) + 2))})",
-                    (*values, now, reviewer),
+                    f"SELECT {', '.join(_ENTRY_COLUMNS)}, ?, ? FROM memory_entries WHERE id = ?",
+                    (now, reviewer, entry_id),
                 )
                 conn.execute("DELETE FROM memory_entries WHERE id = ?", (entry_id,))
                 conn.commit()
@@ -718,8 +753,8 @@ class MemoryStore:
                 values = [row[name] for name in _ENTRY_COLUMNS]
                 conn.execute(
                     f"INSERT INTO memory_entries ({', '.join(_ENTRY_COLUMNS)}) "
-                    f"VALUES ({', '.join('?' * len(_ENTRY_COLUMNS))})",
-                    values,
+                    f"SELECT {', '.join(_ENTRY_COLUMNS)} FROM memory_quarantine WHERE id = ?",
+                    (entry_id,),
                 )
                 conn.execute("DELETE FROM memory_quarantine WHERE id = ?", (entry_id,))
                 conn.commit()

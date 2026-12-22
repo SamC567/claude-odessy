@@ -3967,3 +3967,12 @@ Append-only log of scheduled-run changes.
 - Suite: 366 passed (baseline 365) on Python 3.13 and 3.12. Self-review against `jarvis-review`: approve. Not checked: a TEXT value holding invalid UTF-8 bytes.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F009 stored TEXT that is not UTF-8 broke all of memory (run 14:41 UTC)
+
+- Defect (the case left unchecked at 13:41): one stored value with invalid UTF-8 bytes could fail every memory search and submission, stop `health` checking the store, and make `memory quarantine` fail.
+- Fix (`odysseus/memory/store.py`): such a row is now one corrupt row; `health` names it, and quarantine/restore copy it byte for byte. No migration needed.
+- Tests: 7 new cases in `tests/test_memory.py`, all failing without the fix.
+- Suite: 373 passed (baseline 366) on Python 3.13 and 3.12. CLI checked end to end (`show`, `health`, `quarantine`, `list-quarantined`). Self-review against `jarvis-review`: no open findings.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
