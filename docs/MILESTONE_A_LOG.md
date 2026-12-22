@@ -3881,3 +3881,12 @@ Append-only log of scheduled-run changes.
 
 - Sync OK (dev at 2e9a71c). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 325 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
 - Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.
+
+## 2026-12-22 — F001 unreadable or non-UTF-8 config file (run 04:41 UTC)
+
+- Gap: a UTF-16 or cp1252 config file, or an impossible unquoted date, crashed every command (`health` included) with a traceback.
+- Fix: `_read_yaml` in `odysseus/config.py` raises `ConfigError` for these and for `OSError`.
+- Tests: 4 new cases in `tests/test_config.py`, all failing without the fix (verified via stash).
+- Suite: 329 passed (baseline 325) on Python 3.13 and 3.12.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: add the catalogue to `docs/` on `dev`, or pause the hourly routine until it is there.

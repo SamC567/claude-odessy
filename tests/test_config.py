@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import pytest
 
@@ -215,3 +216,30 @@ def test_config_built_in_code_has_no_unrecognised_keys():
     from odysseus.config import OdysseusConfig
 
     assert OdysseusConfig().unrecognised_keys == ()
+
+
+@pytest.mark.parametrize(
+    "content, expected",
+    [
+        ("log_level: INFO\n# caf\u00e9\n".encode("cp1252"), "not UTF-8"),
+        ("log_level: INFO\n".encode("utf-16"), "not UTF-8"),
+        (b"log_level: 2026-13-45\n", "Could not parse YAML"),
+    ],
+)
+def test_undecodable_config_file_is_a_config_error(tmp_path, content, expected):
+    path = tmp_path / "config.yaml"
+    path.write_bytes(content)
+    with pytest.raises(ConfigError, match=expected):
+        load_config(path)
+
+
+def test_unreadable_config_file_is_a_config_error(tmp_path, monkeypatch):
+    path = tmp_path / "config.yaml"
+    path.write_text("log_level: INFO\n", encoding="utf-8")
+
+    def deny(*args, **kwargs):
+        raise PermissionError("access denied")
+
+    monkeypatch.setattr(Path, "open", deny)
+    with pytest.raises(ConfigError, match="Could not read config"):
+        load_config(path)

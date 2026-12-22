@@ -248,6 +248,16 @@ def _read_yaml(path: Path) -> dict[str, Any]:
             data = yaml.safe_load(fh) or {}
     except yaml.YAMLError as exc:
         raise ConfigError(f"Could not parse YAML config at {path}: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        # Windows editors and shells can save UTF-16 or a legacy code page.
+        raise ConfigError(
+            f"Config at {path} is not UTF-8 text. Save the file with UTF-8 encoding."
+        ) from exc
+    except ValueError as exc:
+        # PyYAML lets this through for e.g. an unquoted date with month 13.
+        raise ConfigError(f"Could not parse YAML config at {path}: {exc}") from exc
+    except OSError as exc:
+        raise ConfigError(f"Could not read config at {path}: {exc}") from exc
     if not isinstance(data, dict):
         raise ConfigError(f"Config at {path} must be a mapping at the top level.")
     return data
