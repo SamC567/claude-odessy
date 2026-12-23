@@ -4052,3 +4052,12 @@ Append-only log of scheduled-run changes.
 - Sync OK (dev at ee6e063). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 396 passed. Notification sent 2026-11-19; not repeated.
 - Probed a model reply holding a lone surrogate (simulated server, UTF-8 and cp1252 output): shown escaped, no traceback.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-23 — F001/F003/F009 very deeply nested input raised RecursionError (run 02:41 UTC)
+
+- Defect: a very deeply nested config file ended in a raw traceback. By the same route, such a JSON model reply escaped `ModelProviderError` (so no fallback), and such a stored `tags` value broke every memory search and submission.
+- Fix: `config.py`, `models/ollama_provider.py` and `memory/store.py` handle `RecursionError` like other unreadable input. No migration needed.
+- Tests: 4 new cases (config, 2 model, memory), all failing without the fix.
+- Suite: 400 passed (baseline 396) on Python 3.13. Python 3.12 not run (no pytest for it here). Simulated server only. Self-review of this change against `jarvis-review`: approve.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.

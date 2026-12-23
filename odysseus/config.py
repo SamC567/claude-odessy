@@ -293,6 +293,8 @@ def _read_yaml(path: Path) -> dict[str, Any]:
     except ValueError as exc:
         # PyYAML lets this through for e.g. an unquoted date with month 13.
         raise ConfigError(f"Could not parse YAML config at {path}: {exc}") from exc
+    except RecursionError as exc:
+        raise ConfigError(f"Could not parse YAML config at {path}: nested too deeply") from exc
     except OSError as exc:
         raise ConfigError(f"Could not read config at {path}: {exc}") from exc
     if not isinstance(data, dict):

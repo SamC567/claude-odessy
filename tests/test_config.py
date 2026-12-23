@@ -392,3 +392,10 @@ def test_unparsable_config_never_echoes_a_password(tmp_path, text):
         load_config(path)
     shown = "".join(traceback.format_exception(excinfo.value))
     assert "s3cretpw" not in shown
+
+
+def test_too_deeply_nested_config_file_is_a_config_error(tmp_path):
+    path = tmp_path / "config.yaml"
+    path.write_text("a: " + "[" * 20_000 + "]" * 20_000 + "\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match="nested too deeply"):
+        load_config(path)

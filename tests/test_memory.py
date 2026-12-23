@@ -1021,3 +1021,18 @@ def test_text_that_is_not_utf8_spoils_only_its_own_row(memory_store: MemoryStore
     assert [row["id"] for row in memory_store.list_quarantined()] == [bad.id]
     memory_store.restore_quarantined(bad.id, reviewer="bob")
     assert stored("memory_entries") == ("text", "FF41")
+
+
+def test_too_deeply_nested_tags_spoil_only_their_own_row(memory_store: MemoryStore):
+    good = memory_store.submit_candidate(MemoryEntry("Sam drinks green tea", "user", 0.9))
+    good = memory_store.approve(good.id, reviewer="alice")
+    bad = memory_store.submit_candidate(MemoryEntry("a fact", "note", 0.5))
+    memory_store.approve(bad.id, reviewer="alice")
+    _spoil(memory_store, bad.id, "tags", "[" * 200_000 + "]" * 200_000)
+
+    assert memory_store.query("tea") == [good]
+    assert memory_store.unreadable_entry_ids() == [bad.id]
+    with pytest.raises(MemoryError_, match=f"id={bad.id}"):
+        memory_store.get(bad.id)
+    memory_store.quarantine(bad.id, reviewer="bob")
+    assert memory_store.unreadable_entry_ids() == []

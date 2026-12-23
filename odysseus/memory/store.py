@@ -170,7 +170,7 @@ def _searchable_text(content: str | None, tags_json: str | None) -> str:
     parts = [content if isinstance(content, str) else ""]
     try:
         tags = json.loads(tags_json) if tags_json else []
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, RecursionError):
         tags = []
     if isinstance(tags, list):
         parts.extend(t for t in tags if isinstance(t, str))
@@ -239,7 +239,7 @@ def _row_to_entry(row: sqlite3.Row) -> MemoryEntry:
             reviewed_at=datetime.fromisoformat(row["reviewed_at"]) if row["reviewed_at"] else None,
             reviewer=row["reviewer"],
         )
-    except (ValueError, TypeError) as exc:
+    except (ValueError, TypeError, RecursionError) as exc:
         # A hand-edited/corrupt row must surface as the store's typed error so
         # callers (e.g. the orchestrator) can degrade instead of crashing.
         raise MemoryError_(f"Corrupt memory row id={row['id']}: {exc}") from exc

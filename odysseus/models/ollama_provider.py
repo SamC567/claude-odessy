@@ -178,7 +178,7 @@ class OllamaProvider(ModelProvider):
                 resp.raise_for_status()
                 try:
                     data = resp.json()
-                except ValueError as exc:
+                except (ValueError, RecursionError) as exc:
                     # requests' JSONDecodeError is also a RequestException, so
                     # without this it was retried and reported as a bare
                     # "Expecting value" with no hint of what went wrong.
@@ -256,7 +256,7 @@ class OllamaProvider(ModelProvider):
             # is installed: that is an empty list, not an unreadable one.
             try:
                 data = resp.json()
-            except ValueError:
+            except (ValueError, RecursionError):
                 # ``generate`` cannot use a server that answers like this, so
                 # do not report it healthy. The body is not quoted.
                 return False, (

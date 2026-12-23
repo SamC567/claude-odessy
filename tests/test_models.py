@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import pytest
 import requests
 
@@ -645,3 +647,26 @@ def test_ollama_health_check_rejects_non_json_tags_body(body):
     assert not healthy
     assert "not JSON" in detail
     assert "some other app" not in detail  # the body is never quoted
+
+
+class _DeeplyNestedResponse(_FakeResponse):
+    """``json()`` fails as the real decoder does on very deeply nested JSON."""
+
+    def __init__(self):
+        super().__init__(None)
+
+    def json(self):
+        return json.loads("[" * 200_000 + "]" * 200_000)
+
+
+def test_ollama_provider_too_deeply_nested_reply_is_a_provider_error():
+    session = _FakeSession(post_result=_DeeplyNestedResponse())
+    provider = OllamaProvider(session=session, max_retries=0)
+    with pytest.raises(ModelProviderError):
+        provider.generate(GenerationRequest(prompt="hello"))
+
+
+def test_ollama_health_check_too_deeply_nested_reply_is_unhealthy():
+    session = _FakeSession(get_result=_DeeplyNestedResponse())
+    healthy, _ = OllamaProvider(session=session).health_check()
+    assert healthy is False
