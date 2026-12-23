@@ -4046,3 +4046,9 @@ Append-only log of scheduled-run changes.
 - Sync OK (dev at 14f35ad). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 396 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
 - Probed bad CLI inputs (empty content, NaN confidence, oversized id, directory as database or config path, non-UTF-8 config): each reported without a traceback.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-23 — Hourly run 01:41 UTC: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at ee6e063). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 396 passed. Notification sent 2026-11-19; not repeated.
+- Probed a model reply holding a lone surrogate (simulated server, UTF-8 and cp1252 output): shown escaped, no traceback.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
