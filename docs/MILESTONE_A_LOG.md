@@ -4068,3 +4068,8 @@ Append-only log of scheduled-run changes.
 - Suite: 400 passed on Python 3.12.3 and 400 passed on Python 3.13. Linux only; Windows not run. No code change.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-23 — Hourly run 04:41 UTC: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at ef4cd96). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 400 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
