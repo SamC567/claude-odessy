@@ -4099,3 +4099,9 @@ Append-only log of scheduled-run changes.
 
 - Sync OK (dev at ba54885). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 400 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-23 — Hourly run 10:41 UTC: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at 5e2ec0b). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 400 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
+- Probed odd YAML shapes (non-text keys, wrong section types, NaN numbers, self-referencing aliases): no tracebacks. No change made.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
