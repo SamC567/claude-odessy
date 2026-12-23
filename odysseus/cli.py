@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import unicodedata
 from pathlib import Path
@@ -589,10 +590,20 @@ def main(argv: list[str] | None = None) -> int:
     _tolerate_unencodable_output()
     args = parser.parse_args(argv)
     try:
-        return args.func(args)
+        code = args.func(args)
+        # Flush here so a closed pipe is caught below, not at interpreter exit.
+        if sys.stdout is not None:
+            sys.stdout.flush()
+        return code
     except OdysseusError as exc:
         _print_error(exc)
         return 2
+    except BrokenPipeError:
+        # The reader of the output stopped early (e.g. ``| head``). Point
+        # stdout at devnull so the exit-time flush cannot raise again.
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+        return 1
 
 
 if __name__ == "__main__":

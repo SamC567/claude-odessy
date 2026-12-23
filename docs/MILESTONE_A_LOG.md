@@ -4105,3 +4105,13 @@ Append-only log of scheduled-run changes.
 - Sync OK (dev at 5e2ec0b). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 400 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
 - Probed odd YAML shapes (non-text keys, wrong section types, NaN numbers, self-referencing aliases): no tracebacks. No change made.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-23 — F001 CLI traceback when the output reader closed early (run 11:41 UTC)
+
+- Defect: `memory list-pending | head -1` ended in a raw `BrokenPipeError` traceback.
+- Fix: `odysseus/cli.py` flushes inside `main()` and, on a broken pipe, exits 1 without a traceback. No migration needed.
+- Tests: 2 new cases in `tests/test_cli.py` (buffered and unbuffered), both failing without the fix.
+- Suite: 402 passed (baseline 400) on Python 3.13 and 3.12. Self-review against `jarvis-review`: no open findings. Linux only; Windows reports a closed pipe differently and was not tested.
+- Also probed concurrent approve/reject of one entry (300 trials, 2 processes): exactly one succeeded each time. No change made.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.

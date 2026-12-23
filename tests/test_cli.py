@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -1082,3 +1085,25 @@ def test_config_show_stays_valid_json_in_any_output_encoding(tmp_path, monkeypat
 
     assert main(["--config", str(config), "config", "show"]) == 0
     assert json.loads(read())["identity"]["name"] == name
+
+
+@pytest.mark.parametrize("unbuffered", ["", "1"])
+def test_cli_output_reader_closing_early_gives_no_traceback(tmp_path, unbuffered):
+    # e.g. ``memory list-pending | head -1``. Unbuffered output fails inside
+    # print(); buffered output fails at the final flush.
+    env = {
+        **os.environ,
+        "PYTHONPATH": str(Path(__file__).resolve().parents[1]),
+        "PYTHONUNBUFFERED": unbuffered,
+    }
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "odysseus.cli", "--config", str(_write_config(tmp_path)),
+         "config", "show"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
+    )
+    proc.stdout.close()
+    err = proc.stderr.read().decode()
+    proc.stderr.close()
+    assert proc.wait(timeout=60) == 1
+    assert "Traceback" not in err
+    assert "BrokenPipeError" not in err
