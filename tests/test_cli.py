@@ -1107,3 +1107,22 @@ def test_cli_output_reader_closing_early_gives_no_traceback(tmp_path, unbuffered
     assert proc.wait(timeout=60) == 1
     assert "Traceback" not in err
     assert "BrokenPipeError" not in err
+
+
+def test_interrupt_exits_130_without_a_traceback(monkeypatch, capsys):
+    """Ctrl-C while a command runs (e.g. a slow model reply) exits cleanly (F001)."""
+    from odysseus import cli
+
+    def _interrupted(args):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "cmd_chat", _interrupted)
+    try:
+        code = cli.main(["chat", "hello"])
+    except KeyboardInterrupt:
+        pytest.fail("KeyboardInterrupt escaped main()")
+
+    captured = capsys.readouterr()
+    assert code == 130
+    assert captured.err == "interrupted\n"
+    assert captured.out == ""

@@ -4130,3 +4130,12 @@ Append-only log of scheduled-run changes.
 
 - Sync OK (dev at 1236e99). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 402 passed. Notification sent 2026-11-19; not repeated.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-26 — F001 Ctrl-C printed a traceback (run 18:41 UTC)
+
+- Defect: interrupting a command (for example `chat` waiting on a slow model) ended in a raw `KeyboardInterrupt` traceback.
+- Fix: `odysseus/cli.py` prints `interrupted` on stderr and exits 130. No migration needed.
+- Tests: 1 new case in `tests/test_cli.py`, failing without the fix.
+- Suite: 403 passed (baseline 402) on Python 3.13 and 3.12. Self-review of this change against the `jarvis-review` checklist: approve. Interrupt is raised in the test, not sent as a real signal; an interrupt during startup imports is not covered.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.

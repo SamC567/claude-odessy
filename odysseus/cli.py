@@ -598,6 +598,11 @@ def main(argv: list[str] | None = None) -> int:
     except OdysseusError as exc:
         _print_error(exc)
         return 2
+    except KeyboardInterrupt:
+        # Ctrl-C, e.g. while waiting on a slow local model: no traceback.
+        # 128 + SIGINT, the usual shell exit status for an interrupted command.
+        print("interrupted", file=sys.stderr)
+        return 130
     except BrokenPipeError:
         # The reader of the output stopped early (e.g. ``| head``). Point
         # stdout at devnull so the exit-time flush cannot raise again.
