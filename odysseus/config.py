@@ -277,12 +277,34 @@ def _unrecognised_keys(file_data: dict[str, Any], environ: Any) -> tuple[str, ..
     return tuple(found)
 
 
+class _NoDuplicateKeysLoader(yaml.SafeLoader):
+    """``SafeLoader`` that rejects a key written twice in the same mapping.
+
+    PyYAML keeps only the last one, so a second ``memory:`` section would
+    silently discard every setting in the first. The check runs on the
+    document as written, so overriding a key taken in by ``<<`` is allowed.
+    """
+
+    def compose_mapping_node(self, anchor: str | None) -> yaml.MappingNode:
+        node = super().compose_mapping_node(anchor)
+        seen: set[tuple[str, str]] = set()
+        for key, _ in node.value:
+            if not isinstance(key, yaml.ScalarNode) or key.tag == "tag:yaml.org,2002:merge":
+                continue
+            if (key.tag, key.value) in seen:
+                raise yaml.composer.ComposerError(
+                    None, None, f"duplicate key {key.value!r}", key.start_mark
+                )
+            seen.add((key.tag, key.value))
+        return node
+
+
 def _read_yaml(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {}
     try:
         with path.open("r", encoding="utf-8") as fh:
-            data = yaml.safe_load(fh) or {}
+            data = yaml.load(fh, Loader=_NoDuplicateKeysLoader) or {}
     except yaml.YAMLError as exc:
         raise ConfigError(f"Could not parse YAML config at {path}: {exc}") from exc
     except UnicodeDecodeError as exc:
@@ -339,7 +361,7 @@ def load_config(
     value) just means "use the defaults". An explicitly given ``path`` that does not exist is a
     ``ConfigError`` (a typo'd path must not silently fall back to
     defaults). Also raises ``ConfigError`` for malformed YAML or values
-    that fail validation.
+    that fail validation, and for a key written twice in one YAML mapping.
     """
     yaml_path = Path(path) if path is not None else DEFAULT_CONFIG_PATH
     if path is not None and not yaml_path.is_file():

@@ -4154,3 +4154,12 @@ Append-only log of scheduled-run changes.
 
 - Sync OK (dev at c918c1b). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 403 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-26 — F001 repeated YAML config key silently discarded settings (run 23:41 UTC)
+
+- Defect: a key written twice in the config file (for example two `memory:` sections) kept only the last, with no message.
+- Fix: `odysseus/config.py` refuses it with a `ConfigError` naming the key and line. Compatibility note in `docs/ARCHITECTURE.md`: such a file loaded before and no longer does.
+- Tests: 2 cases fail without the fix, plus 1 guard for `<<` merge overrides.
+- Suite: 406 passed (baseline 403) on Python 3.13 and 3.12. Self-review of this change against the `jarvis-review` checklist: approve. Linux only.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.

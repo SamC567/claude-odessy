@@ -399,3 +399,31 @@ def test_too_deeply_nested_config_file_is_a_config_error(tmp_path):
     path.write_text("a: " + "[" * 20_000 + "]" * 20_000 + "\n", encoding="utf-8")
     with pytest.raises(ConfigError, match="nested too deeply"):
         load_config(path)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "memory:\n  context_limit: 5\nmemory:\n  db_path: other.sqlite3\n",
+        "model:\n  provider: ollama\n  provider: echo\n",
+    ],
+)
+def test_duplicate_yaml_key_is_rejected(tmp_path, text):
+    path = tmp_path / "config.yaml"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(ConfigError, match="duplicate key"):
+        load_config(path)
+
+
+def test_overriding_a_merged_yaml_key_is_not_a_duplicate(tmp_path):
+    path = tmp_path / "config.yaml"
+    path.write_text(
+        "health: &h\n"
+        "  <<: {disk_warn_percent: 50}\n"
+        "  disk_warn_percent: 60\n"
+        "unused:\n"
+        "  <<: *h\n"
+        "  disk_warn_percent: 70\n",
+        encoding="utf-8",
+    )
+    assert load_config(path).health.disk_warn_percent == 60
