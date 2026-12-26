@@ -4149,3 +4149,8 @@ Append-only log of scheduled-run changes.
 
 - Sync OK (dev at b379a3b). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 403 passed. CLI probes on a temporary database (blank and out-of-range `remember` inputs, oversized entry ids, blank `chat` and `search`) all gave clean messages. Notification sent 2026-11-19; not repeated.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-26 — Hourly run 22:41 UTC: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at c918c1b). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 403 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
