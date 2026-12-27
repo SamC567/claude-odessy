@@ -4247,3 +4247,9 @@ Append-only log of scheduled-run changes.
 - Sync OK (dev at 80a9263). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 406 passed (Python 3.13). A short read of the loopback check, audit logging and the memory review-decision path found no new defect. Notification sent 2026-11-19; not repeated.
 - Last completed: F001 fix (9d1ebc3). Current and next feature: none until the catalogue is there.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-27 — Hourly run 15:41 UTC: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at 3b6edfc). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 406 passed (Python 3.13). Probed `OllamaProvider` with malformed URLs and timeouts: the config rejects the bad values tried for `base_url` (by reading the validator) and non-positive timeouts; only direct construction with a bad timeout raises a bare `ValueError`. Not changed. Notification sent 2026-11-19; not repeated.
+- Last completed: F001 fix (9d1ebc3). Current and next feature: none until the catalogue is there.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
