@@ -37,6 +37,23 @@ def _is_permanent_client_error(response: object) -> bool:
     return 400 <= status < 500 and status not in _RETRYABLE_CLIENT_STATUSES
 
 
+def _timeout_problem(timeout: object) -> str | None:
+    """Why ``timeout`` cannot be used for a request, or None if it can.
+
+    ``None`` (wait indefinitely) is left to the caller's choice. Anything else
+    must be a positive finite number: ``requests`` rejects other values with a
+    bare ``ValueError``/``OverflowError``, outside the provider contract.
+    """
+    if timeout is None or (
+        isinstance(timeout, (int, float))
+        and not isinstance(timeout, bool)
+        and math.isfinite(timeout)
+        and timeout > 0
+    ):
+        return None
+    return f"timeout_seconds must be a positive finite number or None, got {timeout!r}"
+
+
 def _server_error_message(response: object) -> str | None:
     """The ``error`` text from an Ollama error body, if there is one.
 
@@ -130,6 +147,9 @@ class OllamaProvider(ModelProvider):
         self._session = session
 
     def generate(self, request: GenerationRequest) -> GenerationResponse:
+        problem = _timeout_problem(self.timeout_seconds)
+        if problem:
+            raise ModelProviderError(problem)
         temperature = request.temperature
         if (
             isinstance(temperature, bool)
@@ -244,6 +264,9 @@ class OllamaProvider(ModelProvider):
 
     def health_check(self, timeout_seconds: float | None = None) -> tuple[bool, str]:
         timeout = self.timeout_seconds if timeout_seconds is None else timeout_seconds
+        problem = _timeout_problem(timeout)
+        if problem:
+            return False, f"Ollama health check not run: {problem}"
         try:
             resp = self._session.get(f"{self.base_url}/api/tags", timeout=timeout)
             resp.raise_for_status()

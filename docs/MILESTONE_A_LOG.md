@@ -4265,3 +4265,12 @@ Append-only log of scheduled-run changes.
 - Sync OK (dev at f2920cd). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 406 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
 - Last completed: F001 fix (9d1ebc3). Current and next feature: none until the catalogue is there.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-27 — Hourly run 19:41 UTC: F003 timeout contract fix (no notification)
+
+- Sync OK (dev at 677686b). Catalogue and L0–L5 definitions still absent; F002 onwards stays blocked.
+- Fixed the gap noted at 15:41: a directly constructed `OllamaProvider` with a bad timeout leaked `ValueError`/`OverflowError`. Now `ModelProviderError` from `generate`, unhealthy from `health_check`.
+- Full suite: 413 passed (Python 3.13); the 7 new tests fail without the fix. Self-review against the `jarvis-review` checklist: no network, permission or stored-data change; tuple timeouts are now refused (noted in ARCHITECTURE.md).
+- Notification: none; the catalogue request was sent 2026-11-19 and is not repeated.
+- Last completed: this fix. Current and next feature: none until the catalogue is there.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.

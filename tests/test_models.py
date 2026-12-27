@@ -140,6 +140,24 @@ def test_ollama_provider_sends_a_usable_temperature_unchanged(good):
     assert session.posted_payloads[0]["options"]["temperature"] == good
 
 
+@pytest.mark.parametrize("bad", [0, -1, float("nan"), float("inf"), True, "5"])
+def test_ollama_provider_refuses_unusable_timeout_without_contacting_server(bad):
+    session = _FakeSession(post_result=_FakeResponse({"response": "ok"}))
+    provider = OllamaProvider(session=session, timeout_seconds=bad)
+    with pytest.raises(ModelProviderError, match="timeout_seconds must be"):
+        provider.generate(GenerationRequest(prompt="hello"))
+    assert session.posted_payloads == []
+    healthy, detail = provider.health_check()
+    assert not healthy
+    assert "timeout_seconds must be" in detail
+
+
+def test_ollama_health_check_refuses_unusable_timeout_override():
+    healthy, detail = OllamaProvider(session=_FakeSession()).health_check(timeout_seconds=0)
+    assert not healthy
+    assert "timeout_seconds must be" in detail
+
+
 def test_ollama_provider_connection_refused_raises_unavailable():
     session = _FakeSession(post_exc=requests.exceptions.ConnectionError("refused"))
     provider = OllamaProvider(session=session, max_retries=2)

@@ -347,3 +347,5 @@ odysseus/
 - `MemoryStore.approve/reject/retract` (F009) reject a blank reviewer with `ReviewInboxError`, so every review decision is attributable.
 
 - `check_hardware` (F073) now says "(estimated: no MemAvailable)" in its detail line when the Linux RAM figure was estimated because `/proc/meminfo` has no `MemAvailable`. Status thresholds are unchanged; a plain `(total, available)` tuple from a custom `memory_reader` is still accepted and shown unlabelled.
+
+- `OllamaProvider` (F003) refuses an unusable `timeout_seconds` (zero, negative, non-finite, not a number) within the provider contract: `generate` raises `ModelProviderError` and `health_check` returns unhealthy, neither contacting the server. Only direct construction could reach this; configuration already rejected such values. `None` behaves as before. A `requests`-style `(connect, read)` tuple, outside the declared `float` type, is now refused too.
