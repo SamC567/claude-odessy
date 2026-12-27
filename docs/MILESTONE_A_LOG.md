@@ -4274,3 +4274,9 @@ Append-only log of scheduled-run changes.
 - Notification: none; the catalogue request was sent 2026-11-19 and is not repeated.
 - Last completed: this fix. Current and next feature: none until the catalogue is there.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-27 — Hourly run 20:41 UTC: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at 5925460). `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. No code change. Full suite: 413 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
+- Last completed: F003 timeout fix (5925460). Current and next feature: none until the catalogue is there.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
