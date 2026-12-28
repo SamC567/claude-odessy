@@ -4374,3 +4374,11 @@ Append-only log of scheduled-run changes.
 - `docs/FEATURE_CATALOGUE.md` still absent and L0–L5 still undefined, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Last completed: F003 fix (5925460). Current and next feature: none until the catalogue is there.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-28 — Hourly run 11:41 UTC: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at d300691). Full suite: 413 passed on Python 3.12.x and 3.13.18, Linux. Windows not run. No code change.
+- Short read of the memory submit and review-decision paths: no new defect seen.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Last completed: F003 fix (5925460). Current and next feature: none until the catalogue is there.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
