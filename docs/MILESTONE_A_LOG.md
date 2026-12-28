@@ -4453,3 +4453,10 @@ Append-only log of scheduled-run changes.
 - Full suite after the change: 417 passed. Python 3.12 and Windows not run.
 - `docs/FEATURE_CATALOGUE.md` still absent, and L0–L5 definitions not established, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-28 — Hourly run 22:41 UTC: no code change (no notification)
+
+- Sync OK (dev at 94ecec5). Full suite: 417 passed (Python 3.13.18, Linux). Python 3.12 and Windows not run.
+- Probed the CLI with oversized ids and limit, invalid Unicode and a NaN confidence: no crash or traceback in the cases tried.
+- `docs/FEATURE_CATALOGUE.md` still absent, and L0–L5 definitions not established, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
