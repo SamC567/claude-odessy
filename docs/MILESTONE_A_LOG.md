@@ -4410,3 +4410,12 @@ Append-only log of scheduled-run changes.
 - `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Last completed: F003 fix (5925460). Current and next feature: none until the catalogue is there.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-28 — Hourly run 16:41 UTC: audit log handle leak fixed
+
+- Sync OK (dev at b91a0bd). Baseline: 413 passed (Python 3.13.18, Linux).
+- Fixed: calling `configure_logging` again dropped the old audit `FileHandler` without closing it, leaving the file open (locked on Windows). Old handlers are now removed and closed (`odysseus/logging_setup.py`, `tests/test_logging_setup.py`).
+- Full suite after the change: 415 passed. Windows and Python 3.12 not run.
+- `docs/FEATURE_CATALOGUE.md` and L0–L5 definitions still absent, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Last completed: this fix. Current and next feature: none until the catalogue is there.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.

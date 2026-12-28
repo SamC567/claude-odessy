@@ -36,7 +36,11 @@ def configure_logging(level: str = "INFO", audit_log_path: str | Path | None = N
     audit_logger = logging.getLogger(AUDIT_LOGGER_NAME)
     audit_logger.setLevel("INFO")
     # Reset handlers so repeated calls (e.g. in tests) don't duplicate output.
-    audit_logger.handlers = []
+    # Close them too: a dropped FileHandler keeps its file open (and, on
+    # Windows, locked). Closing the stderr handler leaves stderr itself open.
+    for old_handler in list(audit_logger.handlers):
+        audit_logger.removeHandler(old_handler)
+        old_handler.close()
     if audit_log_path:
         path = Path(audit_log_path)
         try:
