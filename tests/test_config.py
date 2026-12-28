@@ -427,3 +427,21 @@ def test_overriding_a_merged_yaml_key_is_not_a_duplicate(tmp_path):
         encoding="utf-8",
     )
     assert load_config(path).health.disk_warn_percent == 60
+
+
+def test_override_of_a_top_level_setting(tmp_path):
+    path = tmp_path / "config.yaml"
+    path.write_text("log_level: INFO\n", encoding="utf-8")
+
+    config = load_config(path, overrides={"log_level": "DEBUG", "audit_log_path": "a.log"})
+
+    assert config.log_level == "DEBUG"
+    assert config.audit_log_path == "a.log"
+
+
+def test_override_does_not_hide_a_malformed_section_in_the_file(tmp_path):
+    path = tmp_path / "config.yaml"
+    path.write_text("model: echo\n", encoding="utf-8")
+
+    with pytest.raises(ConfigError):
+        load_config(path, overrides={"model": {"provider": "echo"}})

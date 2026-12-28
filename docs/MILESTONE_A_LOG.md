@@ -4445,3 +4445,11 @@ Append-only log of scheduled-run changes.
 - Read of `odysseus/health/diagnostics.py`: no new defect seen.
 - `docs/FEATURE_CATALOGUE.md` still absent, and L0–L5 definitions not established, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-28 — Hourly run 21:41 UTC: config override crash fixed (no notification)
+
+- Sync OK (dev at 84ee210). Baseline: 415 passed (Python 3.13.18, Linux).
+- Fixed: `load_config(overrides={"log_level": "DEBUG"})` raised a raw `TypeError`. Top-level overrides now apply; a section that the file wrote as a non-mapping is still rejected with `ConfigError` (`odysseus/config.py`, `tests/test_config.py`). Only tests pass `overrides` today.
+- Full suite after the change: 417 passed. Python 3.12 and Windows not run.
+- `docs/FEATURE_CATALOGUE.md` still absent, and L0–L5 definitions not established, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.

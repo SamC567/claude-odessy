@@ -374,9 +374,13 @@ def load_config(
     data = {k: v for k, v in data.items() if v is not None}
     data = _apply_env_overrides(data)
     if overrides:
-        for section, fields in overrides.items():
-            data.setdefault(section, {})
-            data[section] = {**data.get(section, {}), **fields}
+        for name, value in overrides.items():
+            if not isinstance(value, dict):
+                data[name] = value  # a top-level setting such as log_level
+            elif isinstance(data.get(name, {}), dict):
+                data[name] = {**data.get(name, {}), **value}
+            # Otherwise the file gave a section that is not a mapping: leave
+            # it for validation below to reject.
     try:
         config = OdysseusConfig.model_validate(data)
     except ValidationError as exc:
