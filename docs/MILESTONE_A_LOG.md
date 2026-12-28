@@ -4304,3 +4304,9 @@ Append-only log of scheduled-run changes.
 - Sync OK (dev at 9cf4707). `docs/FEATURE_CATALOGUE.md` still absent and L0–L5 still undefined, so F002 onwards stays blocked. No code change. Full suite: 413 passed (Python 3.13). Notification sent 2026-11-19; not repeated.
 - Last completed: F003 fix (5925460). Current and next feature: none until the catalogue is there.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-28 — Hourly run 01:41 UTC: catalogue still missing (log-only, no notification)
+
+- Sync OK (dev at 93ae40d). `docs/FEATURE_CATALOGUE.md` still absent and L0–L5 still undefined, so F002 onwards stays blocked. No code change. Full suite: 413 passed. Notification sent 2026-11-19; not repeated.
+- Last completed: F003 fix (5925460). Current and next feature: none until the catalogue is there.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
