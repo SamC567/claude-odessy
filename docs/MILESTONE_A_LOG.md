@@ -4582,3 +4582,11 @@ Append-only log of scheduled-run changes.
 - `docs/FEATURE_CATALOGUE.md` still absent, and L0–L5 definitions not established, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Last completed: unusable path fix (f65233d). Current and next feature: none until the catalogue is there.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-29 — Hourly run 17:41 UTC: no code change (no notification)
+
+- Sync OK (dev at c00ddf2). Full suite: 421 passed (Python 3.13.18, Linux). Python 3.12 and Windows not run.
+- Probed CLI with bad config files and paths, an unwritable audit path, a closed output pipe and ASCII stdout: no traceback seen. Minor: `--config <directory>` says "not found"; left as is.
+- `docs/FEATURE_CATALOGUE.md` still absent, and L0–L5 definitions not established, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Last completed: unusable path fix (f65233d). Current and next feature: none until the catalogue is there.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
