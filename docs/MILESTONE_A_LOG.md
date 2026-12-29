@@ -4473,3 +4473,13 @@ Append-only log of scheduled-run changes.
 - Sync OK (dev at 9a77f17). Full suite: 417 passed (Python 3.13.18, Linux). Python 3.12 and Windows not run.
 - `docs/FEATURE_CATALOGUE.md` still absent, and L0–L5 definitions not established, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-29 — Hourly run 01:41 UTC: unusable path crash fixed (no notification)
+
+- Sync OK (dev at f7f6158). Baseline: 417 passed (Python 3.13.18, Linux).
+- Fixed: a null byte in `memory.db_path` (`"a\\0b"` in YAML) made the CLI print a raw `ValueError` traceback. `memory.db_path` and `audit_log_path` with a null byte or unpaired surrogate are now a `ConfigError` (`odysseus/config.py`, `tests/test_config.py`, `docs/INTEGRATION.md`).
+- Full suite after the change: 421 passed. Python 3.12 and Windows not run.
+- Review: the `jarvis-review` skill could not be invoked ("Unknown skill"), so its checklist file was read and applied as a self-review.
+- `docs/FEATURE_CATALOGUE.md` still absent, and L0–L5 definitions not established, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Last completed: this fix. Current and next feature: none until the catalogue is there.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.

@@ -445,3 +445,15 @@ def test_override_does_not_hide_a_malformed_section_in_the_file(tmp_path):
 
     with pytest.raises(ConfigError):
         load_config(path, overrides={"model": {"provider": "echo"}})
+
+
+@pytest.mark.parametrize("escape", ["\\0", "\\ud800"])
+@pytest.mark.parametrize(
+    "template, name",
+    [('memory:\n  db_path: "a{}b"\n', "memory.db_path"), ('audit_log_path: "a{}b"\n', "audit_log_path")],
+)
+def test_path_that_no_file_name_can_hold_is_rejected(tmp_path, template, name, escape):
+    path = tmp_path / "c.yaml"
+    path.write_text(template.format(escape), encoding="utf-8")
+    with pytest.raises(ConfigError, match=name):
+        load_config(path)

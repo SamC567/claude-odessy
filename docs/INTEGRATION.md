@@ -88,6 +88,8 @@ free disk space.
   if it was intended.
 - `model.max_retries` must be 0 to 100. Migration: a config with a larger value
   now fails to load with `ConfigError`.
+- `memory.db_path` and `audit_log_path` containing a null byte or an unpaired
+  surrogate (for example `\ud800`) are a `ConfigError`.
 - `memory.db_path` must be a file path: blank or `:memory:` is a `ConfigError`.
   Migration: a whitespace-only value used to create a database file named with
   those spaces in the working directory; to keep such memories, rename that file

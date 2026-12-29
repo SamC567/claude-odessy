@@ -39,6 +39,21 @@ _MAX_TIMEOUT_SECONDS = 86400
 _MAX_RETRIES = 100
 
 
+def _reject_impossible_path(value: str, name: str) -> None:
+    # A null byte (YAML "\\0") or an unpaired surrogate ("\\ud800") can be
+    # written in a config file but not in a file name; opening such a path
+    # raises a raw ValueError rather than OSError.
+    # "surrogateescape" lets through the stand-ins for non-UTF-8 bytes in a
+    # POSIX environment variable, and behaves the same on every platform.
+    error = ValueError(f"{name} contains a character that a file name cannot hold")
+    if "\0" in value:
+        raise error
+    try:
+        value.encode("utf-8", "surrogateescape")
+    except UnicodeEncodeError:
+        raise error from None
+
+
 class ModelProviderConfig(BaseModel):
     """Configuration for the replaceable model-provider layer (F003)."""
 
@@ -134,6 +149,7 @@ class MemoryConfig(BaseModel):
         # connection, so neither can hold memories.
         if value.strip() in ("", ":memory:"):
             raise ValueError("memory.db_path must be a file path, not blank or ':memory:'")
+        _reject_impossible_path(value, "memory.db_path")
         return value
 
     @field_validator("context_limit", mode="before")
@@ -224,6 +240,7 @@ class OdysseusConfig(BaseModel):
         # (not persisted); make turning persistence off impossible by typo.
         if not value.strip():
             raise ValueError("audit_log_path must not be blank")
+        _reject_impossible_path(value, "audit_log_path")
         return value.strip()
 
     @field_validator("log_level")
