@@ -382,7 +382,8 @@ def load_config(
     """
     yaml_path = Path(path) if path is not None else DEFAULT_CONFIG_PATH
     if path is not None and not yaml_path.is_file():
-        raise ConfigError(f"Config file not found: {yaml_path}")
+        problem = "path is not a file" if yaml_path.exists() else "file not found"
+        raise ConfigError(f"Config {problem}: {yaml_path}")
     data = _read_yaml(yaml_path)
     unrecognised = _unrecognised_keys(data, os.environ)
     # A name with no value (``model:`` with every key under it commented out)

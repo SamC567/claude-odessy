@@ -457,3 +457,8 @@ def test_path_that_no_file_name_can_hold_is_rejected(tmp_path, template, name, e
     path.write_text(template.format(escape), encoding="utf-8")
     with pytest.raises(ConfigError, match=name):
         load_config(path)
+
+
+def test_explicit_config_path_that_is_a_directory_says_so(tmp_path):
+    with pytest.raises(ConfigError, match="path is not a file"):
+        load_config(tmp_path)

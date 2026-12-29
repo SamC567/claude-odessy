@@ -4590,3 +4590,12 @@ Append-only log of scheduled-run changes.
 - `docs/FEATURE_CATALOGUE.md` still absent, and L0–L5 definitions not established, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Last completed: unusable path fix (f65233d). Current and next feature: none until the catalogue is there.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-29 — Hourly run 18:41 UTC: clearer error for a directory as --config (no notification)
+
+- Sync OK (dev at 00dcea7). Baseline: 421 passed (Python 3.13.18, Linux).
+- Fixed the minor item from the 17:41 run: an existing non-file config path was reported as "not found"; it now says "path is not a file" (`odysseus/config.py`, `tests/test_config.py`).
+- Full suite after the change: 422 passed. Python 3.12 and Windows not run. Review: self-check of the diff only.
+- `docs/FEATURE_CATALOGUE.md` still absent, and L0–L5 definitions not established, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Last completed: this fix. Current and next feature: none until the catalogue is there.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
