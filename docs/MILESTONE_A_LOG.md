@@ -4894,3 +4894,11 @@ Append-only log of scheduled-run changes.
 - `docs/FEATURE_CATALOGUE.md` still absent, and L0–L5 definitions not established, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Last completed: config path message fix (f6f79be). Current and next feature: none until the catalogue is there.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2026-12-31 — Hourly run 17:41 UTC: no code change (no notification)
+
+- Sync OK (dev at 80ead1e); `main` (47e00b6, per `ls-remote`) unchanged. Full suite: 422 passed on Python 3.13.18 and 422 passed on Python 3.12.3 (Linux, fresh venv). Windows not run.
+- Probed the CLI `memory show/approve/search` with oversized and negative numbers: each gave a clean message, no traceback. No change needed.
+- `docs/FEATURE_CATALOGUE.md` still absent, and L0–L5 definitions not established, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Last completed: config path message fix (f6f79be). Current and next feature: none until the catalogue is there.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
