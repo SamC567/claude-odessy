@@ -5050,3 +5050,11 @@ Append-only log of scheduled-run changes.
 - `docs/FEATURE_CATALOGUE.md` still absent and L0–L5 undefined, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
 - Last completed: config path message fix (f6f79be). Current and next feature: none until the catalogue is there.
 - Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
+
+## 2027-01-01 — Hourly run 16:41 UTC: Python 3.12 validation, no code change (no notification)
+
+- Sync OK (dev at bc5496e); `main` (47e00b6, per `ls-remote`) unchanged.
+- Full suite: 422 passed on Python 3.12.3 (fresh venv, `requirements-dev.txt`, Linux) and on 3.13.18. This closes the "Python 3.12 not run" note in earlier entries. The system has `/usr/bin/python3.12`, so later runs can repeat it. Windows still not run.
+- `docs/FEATURE_CATALOGUE.md` still absent and L0–L5 undefined, so F002 onwards stays blocked. Notification sent 2026-11-19; not repeated.
+- Last completed: config path message fix (f6f79be). Current and next feature: none until the catalogue is there.
+- Next: the owner supplies the catalogue, authorises the audit, or pauses the hourly routine.
